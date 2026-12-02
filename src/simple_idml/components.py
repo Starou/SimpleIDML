@@ -16,7 +16,7 @@ VERSO = "verso"
 rx_node_name_from_xml_name = re.compile(r"[\w]+/[\w]+_([\w]+)\.xml")
 
 
-class IDMLXMLFile():
+class IDMLXMLFile:
     """Abstract class for various XML files found in IDML Packages. """
     name = None
     doctype = None
@@ -726,7 +726,7 @@ class Fonts(IDMLXMLFile):
         return self.dom.xpath("/idPkg:Fonts", namespaces={'idPkg': IdPkgNS})[0]
 
 
-class Page():
+class Page:
     """
         Coordinate system
         -----------------

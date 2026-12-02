@@ -3,7 +3,7 @@ import argparse
 import logging
 
 
-class InDesignSoapCommand():
+class InDesignSoapCommand:
     description = ""
 
     def __init__(self):
