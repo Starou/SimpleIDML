@@ -3742,7 +3742,7 @@ class IdmlTestCase(SimpleTestCase):
                     self.assertEqual(set(f.spreads), set(['Spreads/Spread_magub7.xml',
                                                           'Spreads/Spread_magub6.xml',
                                                           'Spreads/Spread_magub8.xml']))
-                    self.assertEqual(set(n.get("src") for n in f.designmap.spread_nodes),
+                    self.assertEqual({n.get("src") for n in f.designmap.spread_nodes},
                                      set(['Spreads/Spread_magub7.xml',
                                           'Spreads/Spread_magub6.xml',
                                           'Spreads/Spread_magub8.xml']))
