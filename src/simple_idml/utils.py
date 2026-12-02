@@ -1,4 +1,3 @@
-
 import copy
 import os
 import re
@@ -99,13 +98,13 @@ def tree_to_etree_dom(tree):
 
 
 def etree_dom_to_tree(dom, strip_text=False):
-    """A mapping representation of a etree node. """
+    """A mapping representation of a etree node."""
     return {
         "tag": dom.tag,
         "attrs": copy.deepcopy(dom.attrib),
         "text": dom.text.strip() if (dom.text and strip_text) else dom.text,
         "tail": dom.tail.strip() if (dom.tail and strip_text) else dom.tail,
-        "content": [etree_dom_to_tree(elt, strip_text) for elt in dom.iterchildren()]
+        "content": [etree_dom_to_tree(elt, strip_text) for elt in dom.iterchildren()],
     }
 
 

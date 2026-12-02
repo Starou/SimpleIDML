@@ -1,5 +1,4 @@
-
-"""A Wrapper over ftplib and filesystem operations. """
+"""A Wrapper over ftplib and filesystem operations."""
 
 import ftplib
 import os
@@ -23,20 +22,20 @@ def copy(src_filename, dst_filename, ftp_params=None, src_open_mode="rb"):
 
     with open(src_filename, src_open_mode) as fobj:
         ftp = get_ftp(ftp_params)
-        command = f'STOR {dst_filename}'
+        command = f"STOR {dst_filename}"
         try:
             if "b" in src_open_mode:
                 ftp.storbinary(command, fobj)
             else:  # python2 only. storlines in Python 3 requires binary mode as well.
                 ftp.storlines(command, fobj)
         except:
-            print(f'Cannot {command}')
+            print(f"Cannot {command}")
             raise
         finally:
             close_ftp_conn(ftp, ftp_params)
 
 
-def unpack_archive(filename, ftp_params=None, extract_dir=None, fmt='zip'):
+def unpack_archive(filename, ftp_params=None, extract_dir=None, fmt="zip"):
     if not ftp_params:
         shutil.unpack_archive(filename, extract_dir, fmt)
         return
@@ -44,7 +43,7 @@ def unpack_archive(filename, ftp_params=None, extract_dir=None, fmt='zip'):
     with ZipFile(filename) as archive:
         for info in archive.infolist():
             path = Path(info.filename)
-            if info.is_dir() or path.name.startswith('.'):
+            if info.is_dir() or path.name.startswith("."):
                 continue
 
             rootdir = extract_dir
@@ -59,11 +58,11 @@ def unpack_archive(filename, ftp_params=None, extract_dir=None, fmt='zip'):
 
             with archive.open(info) as fobj:
                 ftp = get_ftp(ftp_params)
-                command = f'STOR {extract_dir}/{info.filename}'
+                command = f"STOR {extract_dir}/{info.filename}"
                 try:
                     ftp.storbinary(command, fobj)
                 except:
-                    print(f'Cannot {command}')
+                    print(f"Cannot {command}")
                     raise
                 finally:
                     close_ftp_conn(ftp, ftp_params)
@@ -96,7 +95,7 @@ def read(filename, ftp_params=None):
     else:
         with BytesIO() as buf:
             ftp = get_ftp(ftp_params)
-            ftp.retrbinary(f'RETR {filename}', buf.write)
+            ftp.retrbinary(f"RETR {filename}", buf.write)
             close_ftp_conn(ftp, ftp_params)
             buf.seek(0)
             response = buf.read()
@@ -112,10 +111,10 @@ def zip_dir(dirname, zip_filename, ftp_params=None):
         tmp_zip_filename = os.path.join(tmp_dirname, os.path.basename(zip_filename))
 
         cmd = 'wget -r {no_passive} --ftp-user="{user}" --ftp-password="{passwd}" ftp://{url}/{dirname} -P {dst} -nH -nv'.format(
-            user=ftp_params['auth'][1],
-            passwd=ftp_params['auth'][2],
-            url=ftp_params['auth'][0],
-            no_passive=ftp_params['passive'] and "" or "--no-passive-ftp",
+            user=ftp_params["auth"][1],
+            passwd=ftp_params["auth"][2],
+            url=ftp_params["auth"][0],
+            no_passive=ftp_params["passive"] and "" or "--no-passive-ftp",
             dirname=dirname,
             dst=tmp_dirname,
         )
@@ -154,11 +153,11 @@ def rmtree_ftp(ftp, path):
         names = ftp.nlst(path)
     except ftplib.all_errors:
         # some FTP servers complain when you try and list non-existent paths
-        #_log.debug('FtpRmTree: Could not remove {0}: {1}'.format(path, exc))
+        # _log.debug('FtpRmTree: Could not remove {0}: {1}'.format(path, exc))
         return
 
     for name in names:
-        if os.path.split(name)[1] in ('.', '..'):
+        if os.path.split(name)[1] in (".", ".."):
             continue
 
         try:
@@ -186,9 +185,9 @@ def mkdir_unique(directory, ftp_params=None):
 
 
 def close_ftp_conn(ftp, ftp_params=None):
-    """ Go figure. For some reason ftp.quit() may hangs forever.
-    Try not to be polite in that case. """
-    if ftp_params and (ftp_params.get('polite', True) is False):
+    """Go figure. For some reason ftp.quit() may hangs forever.
+    Try not to be polite in that case."""
+    if ftp_params and (ftp_params.get("polite", True) is False):
         ftp.close()
     else:
         ftp.quit()
@@ -200,13 +199,11 @@ def get_ftp(ftp_params):
 
     # https://bbs.archlinux.org/viewtopic.php?id=134529
     # https://github.com/keepitsimple/pyFTPclient/blob/master/pyftpclient.py
-    if ftp_params.get('keepalive', False) is True:
+    if ftp_params.get("keepalive", False) is True:
         ftp.sock.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
-    if 'keepalive_interval' in ftp_params and hasattr(socket, "TCP_KEEPINTVL"):
-        ftp.sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_KEEPINTVL,
-                            ftp_params['keepalive_interval'])
-    if 'keepalive_idle' in ftp_params and hasattr(socket, "TCP_KEEPIDLE"):
-        ftp.sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_KEEPIDLE,
-                            ftp_params['keepalive_idle'])
+    if "keepalive_interval" in ftp_params and hasattr(socket, "TCP_KEEPINTVL"):
+        ftp.sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_KEEPINTVL, ftp_params["keepalive_interval"])
+    if "keepalive_idle" in ftp_params and hasattr(socket, "TCP_KEEPIDLE"):
+        ftp.sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_KEEPIDLE, ftp_params["keepalive_idle"])
 
     return ftp

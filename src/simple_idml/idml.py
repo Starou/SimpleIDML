@@ -1,4 +1,3 @@
-
 import contextlib
 import copy
 import os
@@ -30,7 +29,8 @@ STORIES_DIRNAME = "Stories"
 
 
 class IDMLPackage(zipfile.ZipFile):
-    """An IDML file (a package) is a Zip-stored archive/UCF container. """
+    """An IDML file (a package) is a Zip-stored archive/UCF container."""
+
     debug = False
 
     def __init__(self, *args, **kwargs):
@@ -68,29 +68,31 @@ class IDMLPackage(zipfile.ZipFile):
         for root, _dirs, filenames in os.walk(self.working_copy_path):
             rel_root = root.replace(self.working_copy_path, "")[1:]
             for filename in filenames:
-                namelist.append("{rel_root}{sep}{filename}".format(
-                    rel_root=rel_root,
-                    sep=rel_root and "/" or "",
-                    filename=filename,
-                ))
+                namelist.append(
+                    "{rel_root}{sep}{filename}".format(
+                        rel_root=rel_root,
+                        sep=rel_root and "/" or "",
+                        filename=filename,
+                    )
+                )
         return namelist
 
     def contentfile_namelist(self):
-        """Namelist filtered on Spreads and Stories. """
+        """Namelist filtered on Spreads and Stories."""
         return [f for f in self.namelist() if os.path.dirname(f) in ("Spreads", "Stories")]
 
     @property
     def xml_structure(self):
-        """ Discover the XML structure from the story files.
+        """Discover the XML structure from the story files.
 
-        Starting at BackingStory.xml where the root-element is expected (because unused). """
+        Starting at BackingStory.xml where the root-element is expected (because unused)."""
 
         if self._xml_structure is None:
             source_node = self.backing_story.get_root()
             structure = source_node.to_xml_structure_element()
 
             def append_childs(source_node, destination_node):
-                """Recursive function to discover node structure from a story to another. """
+                """Recursive function to discover node structure from a story to another."""
                 for elt in source_node.iterchildren():
                     if elt.tag != "XMLElement":
                         append_childs(elt, destination_node)
@@ -168,7 +170,7 @@ class IDMLPackage(zipfile.ZipFile):
 
     @property
     def style_mapping(self):
-        """The style mapping file may not be present in the archive and is created in that case. """
+        """The style mapping file may not be present in the archive and is created in that case."""
         if self._style_mapping is None:
             style_mapping = StyleMapping(self, self.working_copy_path)
             self._style_mapping = style_mapping  # pylint: disable=attribute-defined-outside-init
@@ -213,7 +215,7 @@ class IDMLPackage(zipfile.ZipFile):
 
     @property
     def backing_story(self):
-        """The style mapping file may not be present in the archive and is created in that case. """
+        """The style mapping file may not be present in the archive and is created in that case."""
         if self._backing_story is None:
             backing_story = BackingStory(self, working_copy_path=self.working_copy_path)
             self._backing_story = backing_story  # pylint: disable=attribute-defined-outside-init
@@ -222,19 +224,20 @@ class IDMLPackage(zipfile.ZipFile):
     @property
     def stories(self):
         if self._stories is None:
-            stories = [elt for elt in self.namelist()
-                       if re.match(f"^{STORIES_DIRNAME}/*", elt)]
+            stories = [elt for elt in self.namelist() if re.match(f"^{STORIES_DIRNAME}/*", elt)]
             self._stories = stories  # pylint: disable=attribute-defined-outside-init
         return self._stories
 
     def stories_for_node(self, node_path):
-        return [f"{STORIES_DIRNAME}/Story_{child.get('XMLContent')}.xml"
-                for child in self.xml_structure.xpath(node_path)[0].iter()
-                if child.get("XMLContent") in self.story_ids]
+        return [
+            f"{STORIES_DIRNAME}/Story_{child.get('XMLContent')}.xml"
+            for child in self.xml_structure.xpath(node_path)[0].iter()
+            if child.get("XMLContent") in self.story_ids
+        ]
 
     @property
     def story_ids(self):
-        """ extract  `ID' from `Stories/Story_ID.xml'. """
+        """extract  `ID' from `Stories/Story_ID.xml'."""
         if self._story_ids is None:
             self._story_ids = self._get_story_ids_for_stories(self.stories)  # pylint: disable=attribute-defined-outside-init
         return self._story_ids
@@ -260,7 +263,7 @@ class IDMLPackage(zipfile.ZipFile):
 
     @use_working_copy
     def import_xml(self, xml, at):
-        """ Reproduce the action «Import XML» on a XML Element in InDesign® Structure. """
+        """Reproduce the action «Import XML» on a XML Element in InDesign® Structure."""
 
         # Python 3 strictly require a bytestring.
         try:
@@ -274,8 +277,16 @@ class IDMLPackage(zipfile.ZipFile):
             story.synchronize()
 
         def _apply_style(style_range_node, style_to_apply_node, applied_style_node):
-            """ A style_range_node as an applied_style_node overriden with style_to_apply_node. """
-            for attr in ("PointSize", "FontStyle", "HorizontalScale", "Tracking", "FillColor", "Capitalization", "Position"):
+            """A style_range_node as an applied_style_node overriden with style_to_apply_node."""
+            for attr in (
+                "PointSize",
+                "FontStyle",
+                "HorizontalScale",
+                "Tracking",
+                "FillColor",
+                "Capitalization",
+                "Position",
+            ):
                 if style_to_apply_node.get(attr) is not None:
                     value_to_apply = style_to_apply_node.get(attr)
                     applied_value = style_range_node.get(attr) or applied_style_node.get(attr)
@@ -307,7 +318,7 @@ class IDMLPackage(zipfile.ZipFile):
         }
 
         def _merge_font_style(applied_font_style, font_style_to_apply):
-            """ If not mergeable, return the child."""
+            """If not mergeable, return the child."""
             parent = mergeable_font_styles.get(applied_font_style, {})
             return parent.get(font_style_to_apply, font_style_to_apply)
 
@@ -319,7 +330,7 @@ class IDMLPackage(zipfile.ZipFile):
              o root_style_node
             """
             nested_styles = []
-            while xml_structure_node is not None :
+            while xml_structure_node is not None:
                 style_name = self.style_mapping.character_style_mapping.get(xml_structure_node.tag)
                 if style_name:
                     style_node = self.style.get_style_node_by_name(style_name)
@@ -328,7 +339,9 @@ class IDMLPackage(zipfile.ZipFile):
 
             # Merge the styles starting from the top parent like in a HTML document.
             root_style_node = nested_styles.pop(0)
-            new_style_range_node = etree.Element("CharacterStyleRange", AppliedCharacterStyle=root_style_node.get("Self"))
+            new_style_range_node = etree.Element(
+                "CharacterStyleRange", AppliedCharacterStyle=root_style_node.get("Self")
+            )
             etree.SubElement(new_style_range_node, "Properties")
             for style_to_apply_node in nested_styles:
                 _apply_style(new_style_range_node, style_to_apply_node, root_style_node)
@@ -336,16 +349,26 @@ class IDMLPackage(zipfile.ZipFile):
             return new_style_range_node, root_style_node
 
         def _apply_parent_style_range(style_range_node, applied_style_node, parent):
-            """Parent CharacterStyleRange must be set locally. """
+            """Parent CharacterStyleRange must be set locally."""
             properties_element = style_range_node.find("Properties")
 
             parent_style_node = parent.get_character_style_range()
             if parent_style_node is None:
                 return
             # If the parent specify a font face, a font style or a font size and the style_node don't, it is added.
-            for attr in ("PointSize", "FontStyle", "HorizontalScale", "Tracking",
-                         "FillColor", "FillTint", "Capitalization", "Position"):
-                if parent_style_node.get(attr) is not None and (applied_style_node is None or not applied_style_node.get(attr)):
+            for attr in (
+                "PointSize",
+                "FontStyle",
+                "HorizontalScale",
+                "Tracking",
+                "FillColor",
+                "FillTint",
+                "Capitalization",
+                "Position",
+            ):
+                if parent_style_node.get(attr) is not None and (
+                    applied_style_node is None or not applied_style_node.get(attr)
+                ):
                     style_range_node.set(attr, parent_style_node.get(attr))
 
             for attr in ("Leading", "AppliedFont", "ParagraphShadingColor", "ParagraphBorderColor"):
@@ -356,9 +379,9 @@ class IDMLPackage(zipfile.ZipFile):
                     properties_element.append(copy.deepcopy(parent_attr_node))
 
         def _move_siblings_content(at, element_id):
-            """ When new XML elements are inserted, the siblings of the initial <content>
-                (<br> only to avoid moving newly created elements) are
-                repositionned after the last <content> created.
+            """When new XML elements are inserted, the siblings of the initial <content>
+            (<br> only to avoid moving newly created elements) are
+            repositionned after the last <content> created.
             """
             story = self.get_story_object_by_xpath(at)
             element = story.get_element_by_id(element_id)
@@ -368,7 +391,7 @@ class IDMLPackage(zipfile.ZipFile):
 
             first_content_node = content_nodes[0]
             last_content_node = content_nodes[-1]
-            siblings = list(first_content_node.itersiblings(['br', 'Br', 'BR']))
+            siblings = list(first_content_node.itersiblings(["br", "Br", "BR"]))
             if not len(siblings):
                 return
 
@@ -400,9 +423,7 @@ class IDMLPackage(zipfile.ZipFile):
             if len(source_node_children):
                 story.synchronize()
                 for source_node_child in source_node_children:
-                    _import_new_node(source_node_child,
-                                     element_id=new_xml_element.get("Self"),
-                                     story=story)
+                    _import_new_node(source_node_child, element_id=new_xml_element.get("Self"), story=story)
 
             if source_node.tail:
                 story.add_content_to_element(element_id, source_node.tail, parent)
@@ -412,11 +433,11 @@ class IDMLPackage(zipfile.ZipFile):
             element_id = element_id or self.xml_structure.xpath(at)[0].get("Self")
             items = dict(source_node.items())
 
-            forcecontent = (items.get(FORCECONTENT_TAG) == "true")
+            forcecontent = items.get(FORCECONTENT_TAG) == "true"
             if not ignorecontent_parent_flag or forcecontent:
                 if items:
                     self.set_attributes(at, items, element_id)
-                content_flags = items.get(SETCONTENT_TAG, "").split(',')
+                content_flags = items.get(SETCONTENT_TAG, "").split(",")
                 if "remove-previous-br" in content_flags:
                     local_story = story or self.get_story_object_by_xpath(at)
                     elt = local_story.get_element_by_id(element_id).element
@@ -448,8 +469,10 @@ class IDMLPackage(zipfile.ZipFile):
                 # we can call a map() on _import_node().
                 # FIXME: what if source_node.text exists ?
                 if destination_node_children_tags == source_node_children_tags:
-                    for s, d in zip(source_node_children, [self.xml_structure_tree.getpath(c) for c in
-                                                           destination_node.iterchildren()]):
+                    for s, d in zip(
+                        source_node_children,
+                        [self.xml_structure_tree.getpath(c) for c in destination_node.iterchildren()],
+                    ):
                         _import_node(s, at=d, ignorecontent_parent_flag=ignorecontent)
 
                 # Step-by-step iteration.
@@ -458,8 +481,11 @@ class IDMLPackage(zipfile.ZipFile):
                     for source_child in source_node_children:
                         # Source and destination match.
                         if destination_node_child is not None and source_child.tag == destination_node_child.tag:
-                            _import_node(source_child, at=self.xml_structure_tree.getpath(destination_node_child),
-                                         ignorecontent_parent_flag=ignorecontent)
+                            _import_node(
+                                source_child,
+                                at=self.xml_structure_tree.getpath(destination_node_child),
+                                ignorecontent_parent_flag=ignorecontent,
+                            )
                             destination_node_child = next(destination_node_children, None)
                         # Source does not match destination. It is added, but only if the tag is mapped to a style.
                         elif not ignorecontent and source_child.tag in self.style_mapping.character_style_mapping:
@@ -473,12 +499,12 @@ class IDMLPackage(zipfile.ZipFile):
         return self
 
     def _clear_destination(self, source_node, at):
-        """ Remove content marked for removal before importing XML. """
+        """Remove content marked for removal before importing XML."""
 
         element_id = self.xml_structure.xpath(at)[0].get("Self")
         items = dict(source_node.items())
 
-        content_flags = items.get(SETCONTENT_TAG, "").split(',')
+        content_flags = items.get(SETCONTENT_TAG, "").split(",")
         if "clear" in content_flags:
             story = self.get_story_object_by_xpath(at)
             story.remove_children(element_id, keep_style=True, synchronize=True)
@@ -492,8 +518,9 @@ class IDMLPackage(zipfile.ZipFile):
             destination_node_children_tags = [n.tag for n in destination_node.iterchildren()]
 
             if destination_node_children_tags == source_node_children_tags:
-                for s, d in zip(source_node_children,
-                                [self.xml_structure_tree.getpath(c) for c in destination_node_children]):
+                for s, d in zip(
+                    source_node_children, [self.xml_structure_tree.getpath(c) for c in destination_node_children]
+                ):
                     self._clear_destination(s, at=d)
 
             # Step-by-step iteration.
@@ -501,13 +528,14 @@ class IDMLPackage(zipfile.ZipFile):
                 destination_node_child = next(destination_node_children, None)
                 for source_child in source_node_children:
                     if destination_node_child is not None and source_child.tag == destination_node_child.tag:
-                        self._clear_destination(source_child,
-                                                at=self.xml_structure_tree.getpath(destination_node_child))
+                        self._clear_destination(
+                            source_child, at=self.xml_structure_tree.getpath(destination_node_child)
+                        )
                         destination_node_child = next(destination_node_children, None)
 
     @use_working_copy
     def import_pdf(self, pdf_path, at, crop="CropContentVisibleLayers", page_number=1):
-        self.set_attributes(at, {'href': f'{pdf_path}'})
+        self.set_attributes(at, {"href": f"{pdf_path}"})
         spread = self.get_spread_object_by_xpath(at)
 
         # spread_elt is a <Rectangle> that will host the <PDF>.
@@ -552,9 +580,7 @@ class IDMLPackage(zipfile.ZipFile):
             else:
                 story.set_element_resource_path(element_content_id, resource_path)
                 if spread:
-                    spread.set_element_resource_path(element_content_id,
-                                                     resource_path,
-                                                     synchronize=True)
+                    spread.set_element_resource_path(element_content_id, resource_path, synchronize=True)
         story.synchronize()
         return self
 
@@ -569,9 +595,7 @@ class IDMLPackage(zipfile.ZipFile):
 
         def _export_content_as_tree(xml_structure_node):
             content = []
-            tree = {"tag": xml_structure_node.tag,
-                    "attrs": {},
-                    "content": content}
+            tree = {"tag": xml_structure_node.tag, "attrs": {}, "content": content}
             # Explore the story to discover the content and the attributes.
             xpath = self.xml_structure_tree.getpath(xml_structure_node)
             story = self.get_story_object_by_xpath(xpath)
@@ -591,7 +615,9 @@ class IDMLPackage(zipfile.ZipFile):
             if len(story_content_and_xmlelement_nodes):
                 # Leaf with content.
                 if len(xml_structure_node_children) == 0:
-                    content.append("".join([c.text or "" for c in story_content_and_xmlelement_nodes]))  # if not XMLElement
+                    content.append(
+                        "".join([c.text or "" for c in story_content_and_xmlelement_nodes])
+                    )  # if not XMLElement
                 # Node with content.
                 else:
                     xml_structure_child_node = xml_structure_node_children.pop(0)
@@ -615,7 +641,7 @@ class IDMLPackage(zipfile.ZipFile):
         return _export_content_as_tree(xml_structure_root_node)
 
     def export_xml(self, from_tag=None, encoding=None):
-        """ Reproduce the action «Export XML» on a XML Element in InDesign® Structure. """
+        """Reproduce the action «Export XML» on a XML Element in InDesign® Structure."""
         tree = self.export_as_tree()
         dom = tree_to_etree_dom(tree)
         return etree.tostring(dom, encoding=encoding, pretty_print=True).decode("utf-8")
@@ -632,8 +658,8 @@ class IDMLPackage(zipfile.ZipFile):
         # Change the references inside the file.
         for filename in self.namelist():
             if (
-                os.path.basename(filename) in ["container.xml", "metadata.xml"] or
-                os.path.splitext(filename)[1] != ".xml"
+                os.path.basename(filename) in ["container.xml", "metadata.xml"]
+                or os.path.splitext(filename)[1] != ".xml"
             ):
                 continue
             idml_xml_file = get_idml_xml_file_by_name(self, filename, self.working_copy_path)
@@ -642,8 +668,7 @@ class IDMLPackage(zipfile.ZipFile):
 
         # Story and Spread XML files are "prefixed".
         for filename in self.contentfile_namelist():
-            new_basename = prefix_content_filename(os.path.basename(filename),
-                                                   prefix, "filename")
+            new_basename = prefix_content_filename(os.path.basename(filename), prefix, "filename")
             # mv file in the new archive with the prefix.
             old_name = os.path.join(self.working_copy_path, filename)
             new_name = os.path.join(os.path.dirname(old_name), new_basename)
@@ -658,6 +683,7 @@ class IDMLPackage(zipfile.ZipFile):
     def is_prefixed(self, prefix):
         # check the <XmlStory> root tag in BackingStory.xml.
         from simple_idml.utils import str_is_prefixed
+
         return str_is_prefixed(prefix, self.backing_story.node.get("Self"))
 
     @use_working_copy
@@ -684,7 +710,8 @@ class IDMLPackage(zipfile.ZipFile):
 
     @use_working_copy
     def remove_content(self, under):
-        """Recursively reach the leafs to remove the content. """
+        """Recursively reach the leafs to remove the content."""
+
         def _remove_content(node):
             if len(node.getchildren()):
                 for child in node.iterchildren():
@@ -704,8 +731,7 @@ class IDMLPackage(zipfile.ZipFile):
         try:
             node = self.xml_structure.xpath(under)[0]
         except IndexError as exc:
-            raise IndexError(f"Cannot remove content under path '{under}'."
-                             " Are you sure the path exists?") from exc
+            raise IndexError(f"Cannot remove content under path '{under}'. Are you sure the path exists?") from exc
 
         for child in node.iterchildren():
             _remove_content(child)
@@ -749,7 +775,7 @@ class IDMLPackage(zipfile.ZipFile):
         fonts.synchronize()
 
     def _add_styles_from_idml(self, idml_package):
-        """Append styles to their groups or add the group in the Styles file. """
+        """Append styles to their groups or add the group in the Styles file."""
         styles = Style(self)
         styles.working_copy_path = self.working_copy_path
         styles_root_elt = styles.get_root()
@@ -791,7 +817,7 @@ class IDMLPackage(zipfile.ZipFile):
         tags.synchronize()
 
     def _get_item_translation_for_insert(self, idml_package, at, only):
-        """ Compute the ItemTransform shift to apply to the elements in idml_package to insert. """
+        """Compute the ItemTransform shift to apply to the elements in idml_package to insert."""
 
         at_elem = self.get_spread_elem_by_xpath(at)
         # the first `PathPointType' tag contain the upper-left position.
@@ -811,7 +837,7 @@ class IDMLPackage(zipfile.ZipFile):
         return x, y
 
     def apply_translation_to_element(self, element, translation):
-        """ItemTransform is a space separated string of 6 numerical values forming the transform matrix. """
+        """ItemTransform is a space separated string of 6 numerical values forming the transform matrix."""
         translation_x, translation_y = translation
         item_transform = element.get("ItemTransform").split(" ")
         item_transform[4] = str(Decimal(item_transform[4]) + translation_x)
@@ -819,7 +845,7 @@ class IDMLPackage(zipfile.ZipFile):
         element.set("ItemTransform", " ".join(item_transform))
 
     def _add_spread_elements_from_idml(self, idml_package, at, only, translation):
-        """ Append idml_package spread elements into self.spread[0] <Spread> node. """
+        """Append idml_package spread elements into self.spread[0] <Spread> node."""
 
         spread_dest_filename = self.get_spread_by_xpath(at)
         spread_dest = Spread(self, spread_dest_filename, self.working_copy_path)
@@ -830,12 +856,12 @@ class IDMLPackage(zipfile.ZipFile):
         # Add spread elements on the same layer. We start by that because the order in the
         # Spread file is the z-position on the Layer.
         only_layer = idml_package.get_structure_element_layer_id(only_node)
-        spread_elts_to_add = idml_package.get_spread_elements_by_layer(layer_id=only_layer,
-                                                                       excluded_tags=["Guide"])
+        spread_elts_to_add = idml_package.get_spread_elements_by_layer(layer_id=only_layer, excluded_tags=["Guide"])
 
         # Then add the tagged elements that may be on others layers.
-        all_elts_to_add = [elt for lst in [elt.findall('*') for elt in spread_elts_to_add]
-                           for elt in lst] + spread_elts_to_add
+        all_elts_to_add = [
+            elt for lst in [elt.findall("*") for elt in spread_elts_to_add] for elt in lst
+        ] + spread_elts_to_add
         for node in only_node.iter():
             if node.get("XMLContent") is None:
                 continue
@@ -1009,15 +1035,12 @@ class IDMLPackage(zipfile.ZipFile):
         return self
 
     def add_new_spread(self, working_copy_path):
-        """Create a new empty Spread in the working copy from the last one. """
+        """Create a new empty Spread in the working copy from the last one."""
 
         # TODO : make sure the filename does not exists.
         new_spread_name = increment_filename(self.last_spread.name)
         new_spread_wc_path = os.path.join(working_copy_path, new_spread_name)
-        shutil.copy2(
-            os.path.join(working_copy_path, self.last_spread.name),
-            new_spread_wc_path
-        )
+        shutil.copy2(os.path.join(working_copy_path, self.last_spread.name), new_spread_wc_path)
         self._spreads = None  # pylint: disable=attribute-defined-outside-init
         self._spreads_objects = None  # pylint: disable=attribute-defined-outside-init
         self._last_spread = None  # pylint: disable=attribute-defined-outside-init
@@ -1037,16 +1060,19 @@ class IDMLPackage(zipfile.ZipFile):
 
         spread_elements = []
         for spread_object in self.spreads_objects:
-            spread_elements.extend(spread_object.dom.xpath(
-                ".//*{excluded_tags}[@ItemLayer='{layer_id}']".format(
-                    excluded_tags="".join([f"[not(self::{e})]" for e in excluded_tags]),
-                    layer_id=layer_id,
-                )))
+            spread_elements.extend(
+                spread_object.dom.xpath(
+                    ".//*{excluded_tags}[@ItemLayer='{layer_id}']".format(
+                        excluded_tags="".join([f"[not(self::{e})]" for e in excluded_tags]),
+                        layer_id=layer_id,
+                    )
+                )
+            )
 
         return spread_elements
 
     def get_spread_object_by_name(self, name):
-        """ - name : 'Spreads/Spread_mainub6.xml' """
+        """- name : 'Spreads/Spread_mainub6.xml'"""
         return next(filter(lambda s: s.name == name, self.spreads_objects))
 
     def get_spread_object_by_xpath(self, xpath):
@@ -1061,8 +1087,8 @@ class IDMLPackage(zipfile.ZipFile):
         result = None
         for spread in self.spreads_objects:
             if (
-                spread.get_element_by_id(elt_id, tag="*") is not None or
-                spread.get_element_by_id(elt_id, tag="*", attr="ParentStory") is not None
+                spread.get_element_by_id(elt_id, tag="*") is not None
+                or spread.get_element_by_id(elt_id, tag="*", attr="ParentStory") is not None
             ):
                 result = spread
             # FIXME: That's ugly. return spread here ?
@@ -1071,7 +1097,7 @@ class IDMLPackage(zipfile.ZipFile):
         return result
 
     def get_spread_elem_by_xpath(self, xpath):
-        """Return the spread etree.Element matching the xml_structure's xpath. """
+        """Return the spread etree.Element matching the xml_structure's xpath."""
         spread = self.get_spread_object_by_xpath(xpath)
         elt_id = self.xml_structure.xpath(xpath)[0].get("XMLContent")
         elt = spread.get_element_by_id(elt_id, tag="*")
@@ -1080,7 +1106,7 @@ class IDMLPackage(zipfile.ZipFile):
         return elt
 
     def get_spread_elem_by_id(self, elt_id):
-        """Return the spread etree.Element designed by XMLContent value. """
+        """Return the spread etree.Element designed by XMLContent value."""
         spread = self.get_spread_object_by_id(elt_id)
         elt = spread.get_element_by_id(elt_id, tag="*")
         if elt is None:
@@ -1102,8 +1128,7 @@ class IDMLPackage(zipfile.ZipFile):
         return self.get_spread_element_layer_id(spread_elt)
 
     def get_spread_element_layer_id(self, spread_element):
-        return spread_element.get("ItemLayer") or \
-            self.get_spread_element_layer_id(spread_element.getparent())
+        return spread_element.get("ItemLayer") or self.get_spread_element_layer_id(spread_element.getparent())
 
     def get_story_object_by_xpath(self, xpath):
         xml_element = self.xml_structure.xpath(xpath)[0]

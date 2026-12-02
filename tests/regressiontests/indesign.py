@@ -1,4 +1,3 @@
-
 import glob
 import json
 import os
@@ -26,11 +25,11 @@ class InDesignTestCase(unittest.TestCase):
     def setUp(self):
         super().setUp()
         # although 'future' wraps urllib2 we still need to mock urllib2.
-        self.u2open_patcher = mock.patch('urllib.request.OpenerDirector')
+        self.u2open_patcher = mock.patch("urllib.request.OpenerDirector")
         self.u2open_mock = self.u2open_patcher.start()
         self.u2open_mock.side_effect = OpenerDirectorMock
 
-        self.runscript_patcher = mock.patch('suds.client.ServiceSelector')
+        self.runscript_patcher = mock.patch("suds.client.ServiceSelector")
         self.runscript_mock = self.runscript_patcher.start()
         self.runscript_mock.side_effect = ServiceSelectorMock
 
@@ -47,73 +46,97 @@ class InDesignTestCase(unittest.TestCase):
         self.runscript_patcher.stop()
 
     def test_save_as(self):
-        responses = indesign.save_as(os.path.join(IDMLFILES_DIR, "4-pages.idml"),
-                                     [{"fmt": "indd"}],
-                                     "http://url-to-indesign-server:8080",
-                                     CLIENT_WORKDIR, SERVER_WORKDIR,
-                                     indesign_server_path_style="posix")
+        responses = indesign.save_as(
+            os.path.join(IDMLFILES_DIR, "4-pages.idml"),
+            [{"fmt": "indd"}],
+            "http://url-to-indesign-server:8080",
+            CLIENT_WORKDIR,
+            SERVER_WORKDIR,
+            indesign_server_path_style="posix",
+        )
 
         self.assertTrue(self.runscript_mock.called)
         self.assertEqual(len(responses), 1)
-        self.assertEqual(json.loads(responses[0].decode('utf-8')), {
-            "script": "save_as.jsx",
-            "extra_params": {},
-            "dst": "4-pagesTMP.indd"
-        })
+        self.assertEqual(
+            json.loads(responses[0].decode("utf-8")),
+            {"script": "save_as.jsx", "extra_params": {}, "dst": "4-pagesTMP.indd"},
+        )
 
-        responses = indesign.save_as(os.path.join(IDMLFILES_DIR, "4-pages.idml"),
-                                     [{"fmt": "pdf",
-                                       "params": {
-                                           "colorSpace": "CMYK",
-                                           "standartsCompliance": "1A2003",
-                                       }},
-                                      {"fmt": "jpeg"},
-                                      {"fmt": "zip"}],
-                                     "http://url-to-indesign-server:8080",
-                                     CLIENT_WORKDIR, SERVER_WORKDIR,
-                                     indesign_server_path_style="posix")
+        responses = indesign.save_as(
+            os.path.join(IDMLFILES_DIR, "4-pages.idml"),
+            [
+                {
+                    "fmt": "pdf",
+                    "params": {
+                        "colorSpace": "CMYK",
+                        "standartsCompliance": "1A2003",
+                    },
+                },
+                {"fmt": "jpeg"},
+                {"fmt": "zip"},
+            ],
+            "http://url-to-indesign-server:8080",
+            CLIENT_WORKDIR,
+            SERVER_WORKDIR,
+            indesign_server_path_style="posix",
+        )
         self.assertTrue(self.runscript_mock.called)
         self.assertEqual(len(responses), 3)
-        self.assertEqual(json.loads(responses[0].decode('utf-8')),
-                         {"extra_params": {"colorSpace": "CMYK", "format": "pdf", "standartsCompliance": "1A2003"},
-                          "script": "export.jsx", "dst": "4-pagesTMP.pdf"})
-        self.assertEqual(json.loads(responses[1].decode('utf-8')),
-                         {"dst": "4-pagesTMP.jpeg", "extra_params": {"format": "jpeg"}, "script": "export.jsx"})
+        self.assertEqual(
+            json.loads(responses[0].decode("utf-8")),
+            {
+                "extra_params": {"colorSpace": "CMYK", "format": "pdf", "standartsCompliance": "1A2003"},
+                "script": "export.jsx",
+                "dst": "4-pagesTMP.pdf",
+            },
+        )
+        self.assertEqual(
+            json.loads(responses[1].decode("utf-8")),
+            {"dst": "4-pagesTMP.jpeg", "extra_params": {"format": "jpeg"}, "script": "export.jsx"},
+        )
         zip_buf = BytesIO()
         zip_buf.write(responses[2])
         self.assertTrue(zipfile.is_zipfile(zip_buf))
 
     def test_export_package_as(self):
-        responses = indesign.export_package_as(os.path.join(IDMLFILES_DIR, "package-pirate.zip"),
-                                               [{"fmt": "pdf",
-                                                 "params": {
-                                                     "colorSpace": "CMYK",
-                                                     "standartsCompliance": "1A2003",
-                                                 }}],
-                                               "http://url-to-indesign-server:8080",
-                                               CLIENT_WORKDIR, SERVER_WORKDIR,
-                                               indesign_server_path_style="posix")
+        responses = indesign.export_package_as(
+            os.path.join(IDMLFILES_DIR, "package-pirate.zip"),
+            [
+                {
+                    "fmt": "pdf",
+                    "params": {
+                        "colorSpace": "CMYK",
+                        "standartsCompliance": "1A2003",
+                    },
+                }
+            ],
+            "http://url-to-indesign-server:8080",
+            CLIENT_WORKDIR,
+            SERVER_WORKDIR,
+            indesign_server_path_style="posix",
+        )
 
         self.assertTrue(self.runscript_mock.called)
         self.assertEqual(len(responses), 1)
-        self.assertEqual(json.loads(responses[0].decode('utf-8')), {
-            'dst': '4-pages-2TMP.pdf',
-            'extra_params': {'colorSpace': 'CMYK',
-                             'format': 'pdf',
-                             'standartsCompliance': '1A2003'},
-            'script': 'export.jsx'
-        })
+        self.assertEqual(
+            json.loads(responses[0].decode("utf-8")),
+            {
+                "dst": "4-pages-2TMP.pdf",
+                "extra_params": {"colorSpace": "CMYK", "format": "pdf", "standartsCompliance": "1A2003"},
+                "script": "export.jsx",
+            },
+        )
 
     def test_close_all_documents(self):
-        script = indesign.CloseAllDocuments("http://url-to-indesign-server:8080",
-                                            CLIENT_WORKDIR, SERVER_WORKDIR,
-                                            server_path_style="posix")
+        script = indesign.CloseAllDocuments(
+            "http://url-to-indesign-server:8080", CLIENT_WORKDIR, SERVER_WORKDIR, server_path_style="posix"
+        )
         script.execute()
         self.assertTrue(self.runscript_mock.called)
 
-        script = indesign.CloseAllDocuments("http://url-to-indesign-server:8080",
-                                            CLIENT_WORKDIR, SERVER_WORKDIR,
-                                            server_path_style="windows")
+        script = indesign.CloseAllDocuments(
+            "http://url-to-indesign-server:8080", CLIENT_WORKDIR, SERVER_WORKDIR, server_path_style="windows"
+        )
         script.execute()
         self.assertTrue(self.runscript_mock.called)
 
@@ -121,8 +144,8 @@ class InDesignTestCase(unittest.TestCase):
 class OpenerDirectorMock(OpenerDirector):
     def open(self, fullurl=None, data=None, timeout=None):
         url = fullurl.get_full_url()
-        if os.path.basename(url) == 'service?wsdl':
-            return open(os.path.join(SOAP_DIR, 'indesign-service.xml'))
+        if os.path.basename(url) == "service?wsdl":
+            return open(os.path.join(SOAP_DIR, "indesign-service.xml"))
 
 
 class SoapResponse:
@@ -132,10 +155,13 @@ class SoapResponse:
 
 class ServiceSelectorMock(ServiceSelector):
     def RunScript(self, params):
-        script = os.path.basename(params['scriptFile'])
-        script_args = {p["name"]: p["value"] for p in params['scriptArgs']}
-        if script in [indesign.SaveAs.javascript_basename, indesign.Export.javascript_basename,
-                      indesign.PackageForPrint.javascript_basename]:
+        script = os.path.basename(params["scriptFile"])
+        script_args = {p["name"]: p["value"] for p in params["scriptArgs"]}
+        if script in [
+            indesign.SaveAs.javascript_basename,
+            indesign.Export.javascript_basename,
+            indesign.PackageForPrint.javascript_basename,
+        ]:
             script_args.pop("source")
             dst_filename = script_args.pop("destination")
             extra_params = script_args
@@ -145,9 +171,9 @@ class ServiceSelectorMock(ServiceSelector):
 
             # Create the file in workdir and write something testable in it.
             with open(dst_filename, "w+") as f:
-                json_str = json.dumps({'script': script,
-                                       'dst': os.path.basename(dst_filename),
-                                       'extra_params': extra_params})
+                json_str = json.dumps(
+                    {"script": script, "dst": os.path.basename(dst_filename), "extra_params": extra_params}
+                )
                 f.write(str(json_str))
         elif script == indesign.CloseAllDocuments.javascript_basename:
             pass

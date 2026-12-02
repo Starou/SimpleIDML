@@ -1,4 +1,3 @@
-
 import unittest
 
 from lxml import etree
@@ -7,6 +6,7 @@ from lxml import etree
 class UtilsTestCase(unittest.TestCase):
     def test_increment_filename(self):
         from simple_idml.utils import increment_filename
+
         filename = "/path/to/myfile.txt"
         self.assertEqual(increment_filename(filename), "/path/to/myfilf.txt")
 
@@ -24,6 +24,7 @@ class UtilsTestCase(unittest.TestCase):
 
     def test_increment_xmltag_id(self):
         from simple_idml.utils import increment_xmltag_id
+
         self.assertEqual(increment_xmltag_id("di3i4", "sibling"), "di3i5")
         self.assertEqual(increment_xmltag_id("di3i4i10", "sibling"), "di3i4i11")
 
@@ -59,88 +60,89 @@ class UtilsTestCase(unittest.TestCase):
 
     def test_str_is_prefixed(self):
         from simple_idml.utils import str_is_prefixed
+
         self.assertFalse(str_is_prefixed("foo", "bar"))
         self.assertTrue(str_is_prefixed("foo", "foobar"))
 
     def test_tree_to_etree_dom(self):
         from simple_idml.utils import tree_to_etree_dom
+
         tree = {
-            'tag': 'Root',
-            'attrs': {},
-            'content': [
+            "tag": "Root",
+            "attrs": {},
+            "content": [
                 {
-                    'tag': 'module',
-                    'attrs': {},
-                    'content': [
+                    "tag": "module",
+                    "attrs": {},
+                    "content": [
                         {
-                            'tag': 'main_picture',
-                            'attrs': {'href': 'file:///steve.jpg'},
-                            'content': [],
+                            "tag": "main_picture",
+                            "attrs": {"href": "file:///steve.jpg"},
+                            "content": [],
                         },
                         {
-                            'tag': 'headline',
-                            'attrs': {},
-                            'content': ['The Life Aquatic with Steve Zissou'],
+                            "tag": "headline",
+                            "attrs": {},
+                            "content": ["The Life Aquatic with Steve Zissou"],
                         },
                         {
-                            'tag': 'Story',
-                            'attrs': {},
-                            'content': [
+                            "tag": "Story",
+                            "attrs": {},
+                            "content": [
                                 {
-                                    'tag': 'article',
-                                    'attrs': {},
-                                    'content': [
-                                        'While oceanographer and documentarian ',
+                                    "tag": "article",
+                                    "attrs": {},
+                                    "content": [
+                                        "While oceanographer and documentarian ",
                                         {
-                                            'tag': 'bold',
-                                            'attrs': {},
-                                            'content': [
-                                                'Steve Zissou (Bill Murray) is ',
+                                            "tag": "bold",
+                                            "attrs": {},
+                                            "content": [
+                                                "Steve Zissou (Bill Murray) is ",
                                                 {
-                                                    'tag': 'sup',
-                                                    'attrs': {},
-                                                    'content': ['working'],
+                                                    "tag": "sup",
+                                                    "attrs": {},
+                                                    "content": ["working"],
                                                 },
-                                                ' on his latest documentary at sea, his best friend ',
+                                                " on his latest documentary at sea, his best friend ",
                                                 {
-                                                    'tag': 'italique',
-                                                    'attrs': {},
-                                                    'content': ['Esteban du Plantier'],
+                                                    "tag": "italique",
+                                                    "attrs": {},
+                                                    "content": ["Esteban du Plantier"],
                                                 },
-                                                ' (Seymour Cassel)',
+                                                " (Seymour Cassel)",
                                             ],
                                         },
                                         ' is eaten by a creature Zissou describes as a "Jaguar shark."',
                                         {
-                                            'tag': 'italique',
-                                            'attrs': {},
-                                            'content': ['Belafonte'],
+                                            "tag": "italique",
+                                            "attrs": {},
+                                            "content": ["Belafonte"],
                                         },
-                                        ' includes ',
+                                        " includes ",
                                         {
-                                            'tag': 'italique',
-                                            'attrs': {},
-                                            'content': ['Pel\xe9 dos Santos (Seu Jorge)'],
+                                            "tag": "italique",
+                                            "attrs": {},
+                                            "content": ["Pel\xe9 dos Santos (Seu Jorge)"],
                                         },
-                                        ', a safety expert and Brazilian musician who sings David Bowie songs in Portuguese.'
+                                        ", a safety expert and Brazilian musician who sings David Bowie songs in Portuguese.",
                                     ],
                                 },
                                 {
-                                    'tag': 'informations',
-                                    'attrs': {},
-                                    'content': [
-                                        'The Life Aquatic with Steve Zissou is an American comedy-drama film.'
-                                    ],
-                                }
+                                    "tag": "informations",
+                                    "attrs": {},
+                                    "content": ["The Life Aquatic with Steve Zissou is an American comedy-drama film."],
+                                },
                             ],
-                        }
+                        },
                     ],
                 }
             ],
         }
         dom = tree_to_etree_dom(tree)
-        self.assertMultiLineEqual(etree.tostring(dom, pretty_print=True).decode("utf-8"),
-"""<Root>
+        self.assertMultiLineEqual(
+            etree.tostring(dom, pretty_print=True).decode("utf-8"),
+            """<Root>
   <module>
     <main_picture href="file:///steve.jpg"/>
     <headline>The Life Aquatic with Steve Zissou</headline>
@@ -150,31 +152,44 @@ class UtilsTestCase(unittest.TestCase):
     </Story>
   </module>
 </Root>
-""")
+""",
+        )
 
     def test_etree_dom_to_tree(self):
         from simple_idml.utils import etree_dom_to_tree
+
         dom = etree.fromstring("""<XMLTag Self="XMLTag/advertise" Name="advertise">
                                <Properties>
                                <TagColor type="enumeration">Green</TagColor>
                                </Properties>
                                </XMLTag>
                                """)
-        self.assertEqual(etree_dom_to_tree(dom, True), {
-            'attrs': {'Name': 'advertise', 'Self': 'XMLTag/advertise'},
-            'content': [{'attrs': {},
-                         'content': [{'attrs': {'type': 'enumeration'},
-                                      'content': [],
-                                      'tag': 'TagColor',
-                                      'tail': '',
-                                      'text': 'Green'}],
-                         'tag': 'Properties',
-                         'tail': '',
-                         'text': ''}],
-            'tag': 'XMLTag',
-            'tail': None,
-            'text': ''
-        })
+        self.assertEqual(
+            etree_dom_to_tree(dom, True),
+            {
+                "attrs": {"Name": "advertise", "Self": "XMLTag/advertise"},
+                "content": [
+                    {
+                        "attrs": {},
+                        "content": [
+                            {
+                                "attrs": {"type": "enumeration"},
+                                "content": [],
+                                "tag": "TagColor",
+                                "tail": "",
+                                "text": "Green",
+                            }
+                        ],
+                        "tag": "Properties",
+                        "tail": "",
+                        "text": "",
+                    }
+                ],
+                "tag": "XMLTag",
+                "tail": None,
+                "text": "",
+            },
+        )
 
     def test_proxy_class(self):
         from simple_idml.utils import Proxy

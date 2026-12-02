@@ -9,8 +9,13 @@ class InDesignListProfiles(InDesignSoapCommand):
 
     def execute(self):
         super().execute()
-        script = ListProfiles(self.args.url, self.args.client_workdir, self.args.server_workdir,
-                              self.args.server_path_style, self.ftp_params)
+        script = ListProfiles(
+            self.args.url,
+            self.args.client_workdir,
+            self.args.server_workdir,
+            self.args.server_path_style,
+            self.ftp_params,
+        )
         script.execute()
 
     def set_suds_logging(self):

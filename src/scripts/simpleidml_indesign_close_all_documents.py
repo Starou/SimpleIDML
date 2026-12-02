@@ -9,8 +9,13 @@ class InDesignCloseAllDocs(InDesignSoapCommand):
 
     def execute(self):
         super().execute()
-        script = CloseAllDocuments(self.args.url, self.args.client_workdir, self.args.server_workdir,
-                                   self.args.server_path_style, self.ftp_params)
+        script = CloseAllDocuments(
+            self.args.url,
+            self.args.client_workdir,
+            self.args.server_workdir,
+            self.args.server_path_style,
+            self.ftp_params,
+        )
         script.execute()
 
 
