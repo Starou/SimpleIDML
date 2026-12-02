@@ -411,19 +411,19 @@ class Story(IDMLXMLFile):
             content_node.text = ""
 
     def get_element_content_nodes(self, element):
-        return element.xpath(("./ParagraphStyleRange/CharacterStyleRange/Content | "
+        return element.xpath("./ParagraphStyleRange/CharacterStyleRange/Content | "
                               "./CharacterStyleRange/Content | "
                               "./XMLElement/CharacterStyleRange/Content | "
-                              "./Content"))
+                              "./Content")
 
     def get_element_content_and_xmlelement_nodes(self, element):
-        return element.xpath(("./ParagraphStyleRange/CharacterStyleRange/Content | "
+        return element.xpath("./ParagraphStyleRange/CharacterStyleRange/Content | "
                               "./CharacterStyleRange/Content | "
                               "./ParagraphStyleRange/CharacterStyleRange/XMLElement | "
                               "./CharacterStyleRange/XMLElement | "
                               "./ParagraphStyleRange/XMLElement | "
                               "./XMLElement | "
-                              "./Content"))
+                              "./Content")
 
     def set_element_id(self, element):
         ref_element = list(element.itersiblings(tag="XMLElement", preceding=True))
@@ -957,7 +957,7 @@ class XMLElement(Proxy):
 
     def get_local_character_style_range(self):
         try:
-            node = self.xpath(("./ParagraphStyleRange/CharacterStyleRange | ./CharacterStyleRange"))[0]
+            node = self.xpath("./ParagraphStyleRange/CharacterStyleRange | ./CharacterStyleRange")[0]
         except (IndexError, AttributeError):
             node = None
         return node
@@ -970,10 +970,10 @@ class XMLElement(Proxy):
 
     # TODO: factorize with Story.get_element_content_nodes().
     def get_element_content_nodes(self):
-        return self.xpath(("./ParagraphStyleRange/CharacterStyleRange/Content | "
+        return self.xpath("./ParagraphStyleRange/CharacterStyleRange/Content | "
                            "./CharacterStyleRange/Content | "
                            "./XMLElement/CharacterStyleRange/Content | "
-                           "./Content"))
+                           "./Content")
 
     def to_xml_structure_element(self):
         """Return the node as seen in the Structure panel of InDesign. """
