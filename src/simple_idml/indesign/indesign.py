@@ -2,14 +2,12 @@
 import logging
 import ntpath
 import os
-
 from xml.sax import SAXParseException
 from zipfile import ZipFile
 
 from suds.client import Client
 
-from simple_idml import exceptions
-from simple_idml import ftp
+from simple_idml import exceptions, ftp
 from simple_idml.decorators import simple_decorator
 
 CURRENT_DIR = os.path.abspath(os.path.split(__file__)[0])

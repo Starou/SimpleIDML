@@ -1,9 +1,10 @@
 
+import glob
 import os
 import shutil
-import glob
 import unittest
 import zipfile
+
 from simple_idml.extras import create_idml_package_from_dir
 
 CURRENT_DIR = os.path.dirname(__file__)

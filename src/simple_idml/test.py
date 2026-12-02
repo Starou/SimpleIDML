@@ -1,10 +1,9 @@
 
 
-from builtins import zip
 import re
 import unittest
-
-from xml.dom.minidom import parseString, Node
+from builtins import zip
+from xml.dom.minidom import Node, parseString
 
 
 # This code came from the Django Project.

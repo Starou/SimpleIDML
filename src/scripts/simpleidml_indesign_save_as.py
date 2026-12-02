@@ -1,8 +1,9 @@
 #!/usr/bin/env python
 
 import os
-from simple_idml.indesign import indesign
+
 from simple_idml.commands import InDesignSoapCommand
+from simple_idml.indesign import indesign
 
 
 class InDesignSaveAsCommand(InDesignSoapCommand):

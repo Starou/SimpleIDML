@@ -4,10 +4,11 @@ import datetime
 import os
 import re
 from decimal import Decimal
+
 from lxml import etree
-from simple_idml import IdPkgNS, BACKINGSTORY
-from simple_idml.utils import increment_xmltag_id, prefix_content_filename, deepcopy_element_as
-from simple_idml.utils import Proxy
+
+from simple_idml import BACKINGSTORY, IdPkgNS
+from simple_idml.utils import Proxy, deepcopy_element_as, increment_xmltag_id, prefix_content_filename
 
 RECTO = "recto"
 VERSO = "verso"

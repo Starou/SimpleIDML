@@ -5,11 +5,23 @@ import re
 import shutil
 import zipfile
 from decimal import Decimal
+
 from lxml import etree
-from simple_idml import BACKINGSTORY, SETCONTENT_TAG, IGNORECONTENT_TAG, FORCECONTENT_TAG
-from simple_idml.components import get_idml_xml_file_by_name
-from simple_idml.components import (Designmap, Spread, Story, BackingStory,
-                                    Style, StyleMapping, Graphic, Tags, Fonts, XMLElement)
+
+from simple_idml import BACKINGSTORY, FORCECONTENT_TAG, IGNORECONTENT_TAG, SETCONTENT_TAG
+from simple_idml.components import (
+    BackingStory,
+    Designmap,
+    Fonts,
+    Graphic,
+    Spread,
+    Story,
+    Style,
+    StyleMapping,
+    Tags,
+    XMLElement,
+    get_idml_xml_file_by_name,
+)
 from simple_idml.decorators import use_working_copy
 from simple_idml.utils import increment_filename, prefix_content_filename, tree_to_etree_dom
 

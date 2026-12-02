@@ -2,8 +2,7 @@
 import os
 import unittest
 
-from simple_idml.id_package import ZipInDesignPackage
-from simple_idml.id_package import merge_font_lst
+from simple_idml.id_package import ZipInDesignPackage, merge_font_lst
 
 CURRENT_DIR = os.path.dirname(__file__)
 IDMLFILES_DIR = os.path.join(CURRENT_DIR, "IDML")

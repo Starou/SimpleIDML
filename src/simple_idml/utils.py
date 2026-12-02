@@ -2,6 +2,7 @@
 import copy
 import os
 import re
+
 from lxml import etree
 
 rx_numbered = re.compile(r"(.*?)(\d+)")

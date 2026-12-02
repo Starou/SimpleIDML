@@ -5,6 +5,7 @@ A convenient script to create an IDML package from a flat directory.
 """
 
 import argparse
+
 from simple_idml.extras import create_idml_package_from_dir
 
 

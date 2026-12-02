@@ -3,9 +3,10 @@ import os
 import shutil
 import unittest
 from decimal import Decimal
+
 from lxml import etree
-from simple_idml.components import RECTO, VERSO
-from simple_idml.components import Spread, Story, Style, StyleMapping, XMLElement
+
+from simple_idml.components import RECTO, VERSO, Spread, Story, Style, StyleMapping, XMLElement
 from simple_idml.idml import IDMLPackage
 from simple_idml.test import SimpleTestCase
 from simple_idml.utils import etree_dom_to_tree

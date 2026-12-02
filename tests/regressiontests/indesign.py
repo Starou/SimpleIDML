@@ -1,15 +1,17 @@
 
 import glob
 import json
-import mock
 import os
 import shutil
 import unittest
 import zipfile
 from io import BytesIO
-from simple_idml.indesign import indesign
-from suds.client import ServiceSelector
 from urllib.request import OpenerDirector
+
+import mock
+from suds.client import ServiceSelector
+
+from simple_idml.indesign import indesign
 
 CURRENT_DIR = os.path.dirname(__file__)
 IDMLFILES_DIR = os.path.join(CURRENT_DIR, "IDML")
