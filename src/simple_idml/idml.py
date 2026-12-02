@@ -557,7 +557,7 @@ class IDMLPackage(zipfile.ZipFile):
         <Link Self="{element_id}-link" AssetURL="$ID/" AssetID="$ID/" LinkResourceURI="{pdf_path}" LinkResourceFormat="$ID/Adobe Portable Document Format (PDF)" StoredState="Normal" LinkResourceModified="false" LinkObjectModified="false" ShowInUI="true" CanEmbed="true" CanUnembed="true" CanPackage="true" ImportPolicy="NoAutoImport" ExportPolicy="NoAutoExport" />
         <ClippingPathSettings ClippingType="None" InvertPath="false" IncludeInsideEdges="false" RestrictToFrame="false" UseHighResolutionImage="true" Threshold="25" Tolerance="2" InsetFrame="0" AppliedPathName="$ID/" Index="-1" />
         <GraphicLayerOption UpdateLinkOption="KeepOverrides" />
-    </PDF>""")
+    </PDF>""")  # noqa: E501 (XML template)
 
         spread_elt.append(pdf_node)
         spread.synchronize()

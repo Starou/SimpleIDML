@@ -110,7 +110,9 @@ def zip_dir(dirname, zip_filename, ftp_params=None):
         tmp_dirname = mkdtemp()
         tmp_zip_filename = os.path.join(tmp_dirname, os.path.basename(zip_filename))
 
-        cmd = 'wget -r {no_passive} --ftp-user="{user}" --ftp-password="{passwd}" ftp://{url}/{dirname} -P {dst} -nH -nv'.format(
+        cmd = (
+            'wget -r {no_passive} --ftp-user="{user}" --ftp-password="{passwd}" ftp://{url}/{dirname} -P {dst} -nH -nv'
+        ).format(
             user=ftp_params["auth"][1],
             passwd=ftp_params["auth"][2],
             url=ftp_params["auth"][0],

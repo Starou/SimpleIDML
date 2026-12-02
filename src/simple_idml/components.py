@@ -353,7 +353,7 @@ class Story(IDMLXMLFile):
        <XMLElement Self="{xml_element_id}" MarkupTag="XMLTag/{xml_element_tag}" XMLContent="{story_id}" />
      </Story>
 </idPkg:Story>
-"""
+"""  # noqa: E501 (XML template)
         )
 
         story.fobj.close()
@@ -474,7 +474,7 @@ class Story(IDMLXMLFile):
                                                     <Content>{note}</Content>
                                                 </CharacterStyleRange>
                                             </ParagraphStyleRange>
-                                        </Note>""")
+                                        </Note>""")  # noqa: E501 (XML template)
         element.insert(0, note_node)
 
 
