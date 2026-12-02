@@ -133,7 +133,7 @@ class SoapResponse:
 class ServiceSelectorMock(ServiceSelector):
     def RunScript(self, params):
         script = os.path.basename(params['scriptFile'])
-        script_args = dict([(p["name"], p["value"]) for p in params['scriptArgs']])
+        script_args = {p["name"]: p["value"] for p in params['scriptArgs']}
         if script in [indesign.SaveAs.javascript_basename, indesign.Export.javascript_basename,
                       indesign.PackageForPrint.javascript_basename]:
             script_args.pop("source")
