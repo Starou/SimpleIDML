@@ -10,7 +10,7 @@ os.chdir(os.path.normpath(os.path.join(os.path.abspath(__file__), os.pardir)))
 
 setup(
     name="simpleidml",
-    version="1.3.3",
+    version="1.4.0a",
     license="BSD Licence",
     author="Stanislas Guerra",
     author_email="stanislas.guerra@gmail.com",
