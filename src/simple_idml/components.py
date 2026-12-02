@@ -751,7 +751,7 @@ class Page:
     def page_items(self):
         if self._page_items is None:
             page_items = [i for i in self.node.itersiblings()
-                          if not i.tag == "Page" and self.page_item_is_in_self(i)]
+                          if i.tag != "Page" and self.page_item_is_in_self(i)]
             self._page_items = page_items
         return self._page_items
 

@@ -91,7 +91,7 @@ class IDMLPackage(zipfile.ZipFile):
             def append_childs(source_node, destination_node):
                 """Recursive function to discover node structure from a story to another. """
                 for elt in source_node.iterchildren():
-                    if not elt.tag == "XMLElement":
+                    if elt.tag != "XMLElement":
                         append_childs(elt, destination_node)
                     if elt.get("Self") == source_node.get("Self"):
                         continue
