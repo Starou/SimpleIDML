@@ -36,7 +36,7 @@ Or:
 Python support
 --------------
 
-- Python 3: 3.9+
+- Python 3: 3.11+
 
 Any questions?
 --------------

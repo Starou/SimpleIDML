@@ -22,6 +22,7 @@ setup(
         "Issue Tracker": "https://github.com/Starou/SimpleIDML/issues",
     },
     package_dir={"": "src"},
+    python_requires=">=3.11",
     install_requires=["lxml", "suds-py3"],
     packages=[
         "simple_idml",
@@ -46,6 +47,8 @@ setup(
         "Programming Language :: Python",
         "Programming Language :: Python :: 3",
         "Programming Language :: Python :: 3.11",
+        "Programming Language :: Python :: 3.12",
+        "Programming Language :: Python :: 3.13",
         "Topic :: Multimedia :: Graphics",
         "Topic :: Printing",
         "Topic :: Software Development :: Libraries :: Python Modules",

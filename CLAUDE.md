@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-SimpleIDML is a Python 3 (3.9+) library for manipulating Adobe InDesign IDML files (zip packages of XML). It is used in production at Le Figaro (FigaroClassifieds) to compose classified-ads magazine pages: a page template IDML gets sub-template IDMLs (the ads) inserted into it, and then XML content is imported into the result. Runtime dependencies: `lxml` and `suds-py3` (SOAP client for InDesign Server).
+SimpleIDML is a Python 3 (3.11+) library for manipulating Adobe InDesign IDML files (zip packages of XML). It is used in production at Le Figaro (FigaroClassifieds) to compose classified-ads magazine pages: a page template IDML gets sub-template IDMLs (the ads) inserted into it, and then XML content is imported into the result. Runtime dependencies: `lxml` and `suds-py3` (SOAP client for InDesign Server).
 
 ## Commands
 
@@ -20,7 +20,7 @@ make coverage                                       # what CI runs (coverage + l
 make coverage-report                                # coverage report in the terminal
 ```
 
-Dev dependencies are in `requirements_dev.txt` (coverage, pylint, lxml, suds-py3). Lint and format with Ruff (config in `ruff.toml`, version pinned in CI): `ruff check .` and `ruff format .`. A PostToolUse hook (`.claude/hooks/ruff.sh`) already formats and fixes every edited `.py` file and reports the remaining errors. Prefer a commented `# noqa: <CODE> (reason)` over rewriting code whose side effects are intentional (lazy-loading attribute accesses, file objects kept open). CI (`.github/workflows/runtests.yml`) runs `ruff check`, `ruff format --check` and `make coverage` on Python 3.9 and 3.11. A Vagrantfile (Debian + venv) is also available: `vagrant up && vagrant ssh`, then `cd tests && python runtests.py`.
+Dev dependencies are in `requirements_dev.txt` (coverage, pylint, lxml, suds-py3). Lint and format with Ruff (config in `ruff.toml`, version pinned in CI): `ruff check .` and `ruff format .`. A PostToolUse hook (`.claude/hooks/ruff.sh`) already formats and fixes every edited `.py` file and reports the remaining errors. Prefer a commented `# noqa: <CODE> (reason)` over rewriting code whose side effects are intentional (lazy-loading attribute accesses, file objects kept open). CI (`.github/workflows/runtests.yml`) runs `ruff check`, `ruff format --check` and `make coverage` on Python 3.11, 3.12 and 3.13. A Vagrantfile (Debian + venv) is also available: `vagrant up && vagrant ssh`, then `cd tests && python runtests.py`.
 
 The version number lives in two places, `setup.py` and `src/simple_idml/__init__.py` (`VERSION`). Release notes go in the "Revisions" section of `README.rst`.
 
