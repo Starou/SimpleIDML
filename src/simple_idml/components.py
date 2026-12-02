@@ -1,4 +1,5 @@
 
+import contextlib
 import copy
 import datetime
 import os
@@ -319,11 +320,9 @@ class Spread(IDMLXMLFile):
         # These attributes and subelements must be removed.
         del textframe.attrib["StoryTitle"]  # Suppose it is always present.
         for sub_elt_name in ("InCopyExportOption", "FrameFittingOption", "ObjectExportOption"):
-            try:
+            # TypeError: there is not such subelement.
+            with contextlib.suppress(TypeError):
                 textframe.remove(textframe.find(sub_elt_name))
-            # There is not such subelement.
-            except TypeError:
-                pass
         rectangle.addnext(textframe)
         self.node.remove(rectangle)
 

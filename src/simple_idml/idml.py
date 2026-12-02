@@ -1,4 +1,5 @@
 
+import contextlib
 import copy
 import os
 import re
@@ -372,10 +373,9 @@ class IDMLPackage(zipfile.ZipFile):
                 return
 
             for sibling in siblings:
-                try:
+                # ValueError: "cannot add ancestor as sibling, please break cycle first".
+                with contextlib.suppress(ValueError):
                     last_content_node.addnext(sibling)
-                except ValueError:  # "cannot add ancestor as sibling, please break cycle first"
-                    pass
             story.synchronize()
 
         def _import_new_node(source_node, at=None, element_id=None, story=None):
