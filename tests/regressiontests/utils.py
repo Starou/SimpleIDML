@@ -110,7 +110,7 @@ class UtilsTestCase(unittest.TestCase):
                                                 ' (Seymour Cassel)',
                                             ],
                                         },
-                                        u' is eaten by a creature Zissou describes as a "Jaguar shark."',
+                                        ' is eaten by a creature Zissou describes as a "Jaguar shark."',
                                         {
                                             'tag': 'italique',
                                             'attrs': {},
@@ -120,7 +120,7 @@ class UtilsTestCase(unittest.TestCase):
                                         {
                                             'tag': 'italique',
                                             'attrs': {},
-                                            'content': [u'Pel\xe9 dos Santos (Seu Jorge)'],
+                                            'content': ['Pel\xe9 dos Santos (Seu Jorge)'],
                                         },
                                         ', a safety expert and Brazilian musician who sings David Bowie songs in Portuguese.'
                                     ],
