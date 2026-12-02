@@ -322,7 +322,7 @@ class IdmlTestCase(SimpleTestCase):
         shutil.copy2(os.path.join(IDMLFILES_DIR, "article-1photo_import-xml.idml"),
                      os.path.join(OUTPUT_DIR, "article-1photo_import-xml.idml"))
         with IDMLPackage(os.path.join(OUTPUT_DIR, "article-1photo_import-xml.idml")) as idml_file,\
-             open(os.path.join(XML_DIR, "article-1photo_import-xml.xml"), "r") as xml_file:
+             open(os.path.join(XML_DIR, "article-1photo_import-xml.xml")) as xml_file:
             with idml_file.import_xml(xml_file.read(), at="/Root/module[1]") as f:
                 xml = f.export_xml()
                 self.assertXMLEqual(xml,
@@ -343,7 +343,7 @@ class IdmlTestCase(SimpleTestCase):
         shutil.copy2(os.path.join(IDMLFILES_DIR, "article-1photo_import-xml.idml"),
                      os.path.join(OUTPUT_DIR, "article-1photo_import-xml-nested-tags.idml"))
         with IDMLPackage(os.path.join(OUTPUT_DIR, "article-1photo_import-xml-nested-tags.idml")) as idml_file,\
-             open(os.path.join(XML_DIR, "article-1photo_import-xml-nested-tags.xml"), "r") as xml_file:
+             open(os.path.join(XML_DIR, "article-1photo_import-xml-nested-tags.xml")) as xml_file:
             with idml_file.import_xml(xml_file.read(), at="/Root/module[1]") as f:
                 xml = f.export_xml()
                 self.assertMultiLineEqual(xml,
@@ -364,7 +364,7 @@ class IdmlTestCase(SimpleTestCase):
         shutil.copy2(os.path.join(IDMLFILES_DIR, "article-1photo_import-xml.idml"),
                      os.path.join(OUTPUT_DIR, "article-1photo_import-xml-with-extra-nodes.idml"))
         with IDMLPackage(os.path.join(OUTPUT_DIR, "article-1photo_import-xml-with-extra-nodes.idml")) as idml_file,\
-             open(os.path.join(XML_DIR, "article-1photo_import-xml-with-extra-nodes.xml"), "r") as xml_file:
+             open(os.path.join(XML_DIR, "article-1photo_import-xml-with-extra-nodes.xml")) as xml_file:
             with idml_file.import_xml(xml_file.read(), at="/Root/module[1]") as f:
                 xml = f.export_xml()
                 self.assertEqual(xml,
@@ -385,7 +385,7 @@ class IdmlTestCase(SimpleTestCase):
         shutil.copy2(os.path.join(IDMLFILES_DIR, "article-1photo_import-xml.idml"),
                      os.path.join(OUTPUT_DIR, "article-1photo_import-xml-with-extra-nodes2.idml"))
         with IDMLPackage(os.path.join(OUTPUT_DIR, "article-1photo_import-xml-with-extra-nodes2.idml")) as idml_file,\
-             open(os.path.join(XML_DIR, "article-1photo_import-xml-with-extra-nodes2.xml"), "r") as xml_file:
+             open(os.path.join(XML_DIR, "article-1photo_import-xml-with-extra-nodes2.xml")) as xml_file:
             with idml_file.import_xml(xml_file.read(), at="/Root/module[1]") as f:
                 xml = f.export_xml()
                 self.assertEqual(xml,
@@ -406,7 +406,7 @@ class IdmlTestCase(SimpleTestCase):
         shutil.copy2(os.path.join(IDMLFILES_DIR, "article-1photo_import-xml.idml"),
                      os.path.join(OUTPUT_DIR, "article-1photo_import-xml-with-extra-nodes2-prefixed.idml"))
         with IDMLPackage(os.path.join(OUTPUT_DIR, "article-1photo_import-xml-with-extra-nodes2-prefixed.idml")) as idml_file,\
-             open(os.path.join(XML_DIR, "article-1photo_import-xml-with-extra-nodes2.xml"), "r") as xml_file:
+             open(os.path.join(XML_DIR, "article-1photo_import-xml-with-extra-nodes2.xml")) as xml_file:
             with idml_file.prefix("myprefix") as prefixed_f:
                 with prefixed_f.import_xml(xml_file.read(), at="/Root/module[1]") as f:
                     xml = f.export_xml()
@@ -428,7 +428,7 @@ class IdmlTestCase(SimpleTestCase):
         shutil.copy2(os.path.join(IDMLFILES_DIR, "article-1photo_import-xml.idml"),
                      os.path.join(OUTPUT_DIR, "article-1photo_import-xml-with-setcontent-false.idml"))
         with IDMLPackage(os.path.join(OUTPUT_DIR, "article-1photo_import-xml-with-setcontent-false.idml")) as idml_file,\
-             open(os.path.join(XML_DIR, "article-1photo_import-xml-with-setcontent-false.xml"), "r") as xml_file:
+             open(os.path.join(XML_DIR, "article-1photo_import-xml-with-setcontent-false.xml")) as xml_file:
             with idml_file.prefix("myprefix") as prefixed_f:
                 with prefixed_f.import_xml(xml_file.read(), at="/Root/module[1]") as f:
                     xml = f.export_xml()
@@ -451,7 +451,7 @@ class IdmlTestCase(SimpleTestCase):
         shutil.copy2(os.path.join(IDMLFILES_DIR, "article-1photo_import-xml.idml"),
                      os.path.join(OUTPUT_DIR, "article-1photo_import-xml-with-setcontent-delete.idml"))
         with IDMLPackage(os.path.join(OUTPUT_DIR, "article-1photo_import-xml-with-setcontent-delete.idml")) as idml_file,\
-             open(os.path.join(XML_DIR, "article-1photo_import-xml-with-setcontent-delete.xml"), "r") as xml_file:
+             open(os.path.join(XML_DIR, "article-1photo_import-xml-with-setcontent-delete.xml")) as xml_file:
             with idml_file.prefix("myprefix") as prefixed_f:
                 with prefixed_f.import_xml(xml_file.read(), at="/Root/module[1]") as f:
                     xml = f.export_xml()
@@ -472,7 +472,7 @@ class IdmlTestCase(SimpleTestCase):
         shutil.copy2(os.path.join(IDMLFILES_DIR, "article-1photo_import-xml.idml"),
                      os.path.join(OUTPUT_DIR, "article-1photo_import-xml-with-setcontent-delete-informations.idml"))
         with IDMLPackage(os.path.join(OUTPUT_DIR, "article-1photo_import-xml-with-setcontent-delete-informations.idml")) as idml_file,\
-             open(os.path.join(XML_DIR, "article-1photo_import-xml-with-setcontent-delete-informations.xml"), "r") as xml_file:
+             open(os.path.join(XML_DIR, "article-1photo_import-xml-with-setcontent-delete-informations.xml")) as xml_file:
             with idml_file.prefix("myprefix") as prefixed_f:
                 with prefixed_f.import_xml(xml_file.read(), at="/Root/module[1]") as f:
                     xml = f.export_xml()
@@ -494,7 +494,7 @@ class IdmlTestCase(SimpleTestCase):
         shutil.copy2(os.path.join(IDMLFILES_DIR, "article-1photo_import-xml.idml"),
                      os.path.join(OUTPUT_DIR, "article-1photo_import-xml-with-setcontent-remove-br.idml"))
         with IDMLPackage(os.path.join(OUTPUT_DIR, "article-1photo_import-xml-with-setcontent-remove-br.idml")) as idml_file,\
-                open(os.path.join(XML_DIR, "article-1photo_import-xml-with-setcontent-remove-br.xml"), "r") as xml_file:
+                open(os.path.join(XML_DIR, "article-1photo_import-xml-with-setcontent-remove-br.xml")) as xml_file:
             with idml_file.prefix("myprefix") as prefixed_f:
                 with prefixed_f.import_xml(xml_file.read(), at="/Root/module[1]") as f:
                     xml = f.export_xml()
@@ -520,7 +520,7 @@ class IdmlTestCase(SimpleTestCase):
         shutil.copy2(os.path.join(IDMLFILES_DIR, "article-1photo_import-xml.idml"),
                      os.path.join(OUTPUT_DIR, "article-1photo_import-xml-without-picture.idml"))
         with IDMLPackage(os.path.join(OUTPUT_DIR, "article-1photo_import-xml-without-picture.idml")) as idml_file,\
-             open(os.path.join(XML_DIR, "article-1photo_import-xml-without-picture.xml"), "r") as xml_file:
+             open(os.path.join(XML_DIR, "article-1photo_import-xml-without-picture.xml")) as xml_file:
             with idml_file.prefix("myprefix") as prefixed_f:
                 with prefixed_f.import_xml(xml_file.read(), at="/Root/module[1]") as f:
                     xml = f.export_xml()
@@ -543,7 +543,7 @@ class IdmlTestCase(SimpleTestCase):
         shutil.copy2(os.path.join(IDMLFILES_DIR, "article-1photo_import-xml.idml"),
                      os.path.join(OUTPUT_DIR, "article-1photo_import-xml-ignorecontent.idml"))
         with IDMLPackage(os.path.join(OUTPUT_DIR, "article-1photo_import-xml-ignorecontent.idml")) as idml_file,\
-             open(os.path.join(XML_DIR, "article-1photo_import-xml-ignorecontent.xml"), "r") as xml_file:
+             open(os.path.join(XML_DIR, "article-1photo_import-xml-ignorecontent.xml")) as xml_file:
             with idml_file.import_xml(xml_file.read(), at="/Root/module[1]") as f:
                 xml = f.export_xml()
                 self.assertXMLEqual(xml,
@@ -563,7 +563,7 @@ class IdmlTestCase(SimpleTestCase):
         shutil.copy2(os.path.join(IDMLFILES_DIR, "article-1photo_import-xml.idml"),
                      os.path.join(OUTPUT_DIR, "article-1photo_import-xml-forcecontent.idml"))
         with IDMLPackage(os.path.join(OUTPUT_DIR, "article-1photo_import-xml-forcecontent.idml")) as idml_file,\
-             open(os.path.join(XML_DIR, "article-1photo_import-xml-forcecontent.xml"), "r") as xml_file:
+             open(os.path.join(XML_DIR, "article-1photo_import-xml-forcecontent.xml")) as xml_file:
             with idml_file.import_xml(xml_file.read(), at="/Root/module[1]") as f:
                 xml = f.export_xml()
                 self.assertXMLEqual(xml,
@@ -583,7 +583,7 @@ class IdmlTestCase(SimpleTestCase):
         shutil.copy2(os.path.join(IDMLFILES_DIR, "article-1photo_import-xml.idml"),
                      os.path.join(OUTPUT_DIR, "article-1photo_import-xml-forcecontent2.idml"))
         with IDMLPackage(os.path.join(OUTPUT_DIR, "article-1photo_import-xml-forcecontent2.idml")) as idml_file,\
-             open(os.path.join(XML_DIR, "article-1photo_import-xml-forcecontent2.xml"), "r") as xml_file:
+             open(os.path.join(XML_DIR, "article-1photo_import-xml-forcecontent2.xml")) as xml_file:
             with idml_file.import_xml(xml_file.read(), at="/Root/module[1]") as f:
                 xml = f.export_xml()
                 self.assertXMLEqual(xml,
@@ -605,7 +605,7 @@ class IdmlTestCase(SimpleTestCase):
         shutil.copy2(os.path.join(IDMLFILES_DIR, "article-1photo_import-xml.idml"),
                      os.path.join(OUTPUT_DIR, "article-1photo_import-xml-forcecontent3.idml"))
         with IDMLPackage(os.path.join(OUTPUT_DIR, "article-1photo_import-xml-forcecontent3.idml")) as idml_file,\
-            open(os.path.join(XML_DIR, "article-1photo_import-xml-forcecontent3.xml"), "r") as xml_file:
+            open(os.path.join(XML_DIR, "article-1photo_import-xml-forcecontent3.xml")) as xml_file:
             with idml_file.import_xml(xml_file.read(), at="/Root/module[1]") as f:
                 xml = f.export_xml()
                 self.assertXMLEqual(xml,
@@ -626,7 +626,7 @@ class IdmlTestCase(SimpleTestCase):
         shutil.copy2(os.path.join(IDMLFILES_DIR, "interview.idml"),
                      os.path.join(OUTPUT_DIR, "interview_origin.idml"))
         with IDMLPackage(os.path.join(OUTPUT_DIR, "interview_origin.idml")) as idml_file,\
-            open(os.path.join(XML_DIR, "interview_en.xml"), "r") as xml_file:
+            open(os.path.join(XML_DIR, "interview_en.xml")) as xml_file:
             with idml_file.import_xml(xml_file.read(), at="/Root/dossier") as f:
                 xml = f.export_xml()
                 self.assertXMLEqual(xml,

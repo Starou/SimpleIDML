@@ -120,7 +120,7 @@ class OpenerDirectorMock(OpenerDirector):
     def open(self, fullurl=None, data=None, timeout=None):
         url = fullurl.get_full_url()
         if os.path.basename(url) == 'service?wsdl':
-            return open(os.path.join(SOAP_DIR, 'indesign-service.xml'), "r")
+            return open(os.path.join(SOAP_DIR, 'indesign-service.xml'))
 
 
 class SoapResponse(object):
