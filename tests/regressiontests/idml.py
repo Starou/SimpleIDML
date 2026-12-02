@@ -3603,7 +3603,7 @@ class IdmlTestCase(SimpleTestCase):
 
                 with prefixed_main.insert_idml(prefixed_article,
                                                at="/Root/article[3]",
-                                               only="/Root/module[1]") as f:
+                                               only="/Root/module[1]"):
                     pass  # TODO: some tests. But you can check the result against expected.
 
     def test_remove_content(self):

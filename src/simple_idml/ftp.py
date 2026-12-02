@@ -152,7 +152,7 @@ def rmtree_ftp(ftp, path):
 
     try:
         names = ftp.nlst(path)
-    except ftplib.all_errors as exc:
+    except ftplib.all_errors:
         # some FTP servers complain when you try and list non-existent paths
         #_log.debug('FtpRmTree: Could not remove {0}: {1}'.format(path, exc))
         return
