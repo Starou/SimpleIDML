@@ -690,8 +690,7 @@ class StyleMapping(IDMLXMLFile):
         self._fobj = fobj
 
     def iter_stylenode(self):
-        for node in self.dom.xpath("//XMLImportMap"):
-            yield node
+        yield from self.dom.xpath("//XMLImportMap")
 
     def add_stylenode(self, node):
         self.dom.append(copy.deepcopy(node))
