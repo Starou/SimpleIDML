@@ -38,7 +38,7 @@ class IDPackageTestCase(unittest.TestCase):
         font_suitecases = [
 ("output/Document fonts/AdobeFnt13.lst", ""),
 ("output/Document fonts/AdobeFnt13.lst",
- """%!Adobe-FontList 1.13
+ r"""%!Adobe-FontList 1.13
 %Locale:0x409
 
 %BeginFont
@@ -76,7 +76,7 @@ DesignSize:-1
 
 """),
 ("output/Document fonts/AdobeFnt13.lst",
-"""%!Adobe-FontList 1.13
+r"""%!Adobe-FontList 1.13
 %Locale:0x409
 
 %BeginFont
@@ -148,7 +148,7 @@ DesignSize:-1
 """)]
         filename, content = merge_font_lst(font_suitecases)
         self.assertEqual(content,
-"""%!Adobe-FontList 1.13
+r"""%!Adobe-FontList 1.13
 %Locale:0x409
 
 %BeginFont
