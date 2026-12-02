@@ -71,7 +71,7 @@ class IDMLXMLFile:
         if self._fobj is None:
             if self.working_copy_path:
                 filename = os.path.join(self.working_copy_path, self.name)
-                fobj = open(filename, mode="rb+")
+                fobj = open(filename, mode="rb+")  # noqa: SIM115 (kept open, closed in synchronize())
             else:
                 fobj = self.idml_package.open(self.name, mode="r")
             self._fobj = fobj
@@ -349,7 +349,7 @@ class Story(IDMLXMLFile):
         # Difficult to do it in .fobj() because we don't always need
         # to create a unexisting file.
         filename = os.path.join(working_copy_path, story_name)
-        story._fobj = open(filename, mode="w+")
+        story._fobj = open(filename, mode="w+")  # noqa: SIM115 (kept open as the story file object)
         story.fobj.write(
             f"""<?xml version='1.0' encoding='UTF-8' standalone='yes'?>
    <idPkg:Story xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging" DOMVersion="7.5">
@@ -684,7 +684,7 @@ class StyleMapping(IDMLXMLFile):
 
     def _initialize_fobj(self):
         filename = os.path.join(self.working_copy_path, self.name)
-        fobj = open(filename, mode="w+")
+        fobj = open(filename, mode="w+")  # noqa: SIM115 (kept open as the file object)
         fobj.write(self.initial_dom)
         fobj.seek(0)
         self._fobj = fobj

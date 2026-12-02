@@ -23,7 +23,7 @@ def use_working_copy(view_func):
         if idml_package.working_copy_path is not None:
             return view_func(idml_package, *args, **kwargs)
 
-        tmp_filename = NamedTemporaryFile().name
+        tmp_filename = NamedTemporaryFile().name  # noqa: SIM115 (only used to get a unique path)
         idml_package.extractall(tmp_filename)
         idml_package.working_copy_path = tmp_filename
         idml_package.init_lazy_references()
