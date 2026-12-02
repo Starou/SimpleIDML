@@ -31,12 +31,12 @@ class ExtrasTestCase(unittest.TestCase):
         self.assertTrue(os.path.exists(destination))
         with zipfile.ZipFile(destination, 'r') as package:
             self.assertEqual(set(package.namelist()),
-                             set(['mimetype', 'Stories/Story_u188.xml', 'Spreads/Spread_ud6.xml',
+                             {'mimetype', 'Stories/Story_u188.xml', 'Spreads/Spread_ud6.xml',
                                   'XML/BackingStory.xml', 'XML/Tags.xml', 'Resources/Graphic.xml',
                                   'Stories/Story_u1db.xml', 'Resources/Fonts.xml', 'META-INF/metadata.xml',
                                   'designmap.xml', 'Stories/Story_u19f.xml', 'META-INF/container.xml',
                                   'MasterSpreads/MasterSpread_ua5.xml', 'Resources/Preferences.xml',
-                                  'Resources/Styles.xml', 'XML/Mapping.xml']))
+                                  'Resources/Styles.xml', 'XML/Mapping.xml'})
 
         self.assertRaises(IOError, create_idml_package_from_dir, src_dir, destination)
         self.assertRaises(IOError, create_idml_package_from_dir, src_dir + "-foo", destination.replace(".idml",

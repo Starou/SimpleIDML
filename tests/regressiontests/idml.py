@@ -295,7 +295,7 @@ class IdmlTestCase(SimpleTestCase):
             self.assertEqual(
                 {elt.get("Name") for elt in
                      idml_file.get_spread_elements_by_layer(layer_name="Layer 2")},
-                set(['module2-Red_background', 'module2-Text', 'module2-Frame', 'module2-Image'])
+                {'module2-Red_background', 'module2-Text', 'module2-Frame', 'module2-Image'}
             )
 
     def test_get_spread_object_by_xpath(self):
@@ -829,11 +829,10 @@ class IdmlTestCase(SimpleTestCase):
             with idml_file.prefix("FOO") as prefixed_f:
 
                 # Spreads.
-                self.assertEqual(set(prefixed_f.spreads), set([
+                self.assertEqual(set(prefixed_f.spreads), {
                     'Spreads/Spread_FOOub6.xml',
                     'Spreads/Spread_FOOubc.xml',
-                    'Spreads/Spread_FOOuc3.xml']
-                ))
+                    'Spreads/Spread_FOOuc3.xml'})
 
                 with prefixed_f.open("Spreads/Spread_FOOub6.xml") as f:
                     spread = etree.fromstring(f.read())
@@ -843,12 +842,11 @@ class IdmlTestCase(SimpleTestCase):
                     self.assertEqual(spread.xpath(".//Spread[1]/TextFrame[1]")[0].get("ParentStory"), "FOOu102")
 
                 # Stories.
-                self.assertEqual(set(prefixed_f.stories), set([
+                self.assertEqual(set(prefixed_f.stories), {
                     'Stories/Story_FOOu102.xml',
                     'Stories/Story_FOOu11b.xml',
                     'Stories/Story_FOOu139.xml',
-                    'Stories/Story_FOOue4.xml']
-                ))
+                    'Stories/Story_FOOue4.xml'})
 
                 with prefixed_f.open("Stories/Story_FOOu102.xml") as f:
                     story = etree.fromstring(f.read())
@@ -936,7 +934,7 @@ class IdmlTestCase(SimpleTestCase):
                                                only="/Root/module[1]") as f:
 
                     # Stories.
-                    self.assertEqual(set(f.stories), set([
+                    self.assertEqual(set(f.stories), {
                         'Stories/Story_article1u188.xml',
                         'Stories/Story_article1u19f.xml',
                         'Stories/Story_article1u1db.xml',
@@ -944,15 +942,13 @@ class IdmlTestCase(SimpleTestCase):
                         'Stories/Story_mainu11b.xml',
                         'Stories/Story_mainu139.xml',
                         'Stories/Story_mainudd.xml',
-                        'Stories/Story_mainue4.xml']
-                    ))
+                        'Stories/Story_mainue4.xml'})
 
                     # Spreads
-                    self.assertEqual(set(f.spreads), set([
+                    self.assertEqual(set(f.spreads), {
                         'Spreads/Spread_mainub6.xml',
                         'Spreads/Spread_mainubc.xml',
-                        'Spreads/Spread_mainuc3.xml']
-                    ))
+                        'Spreads/Spread_mainuc3.xml'})
 
                     self.assertEqual([(elt.tag, dict(elt.attrib)) for elt in
                                       f.get_spread_object_by_name("Spreads/Spread_mainub6.xml").dom.iter()], [
@@ -2195,7 +2191,7 @@ class IdmlTestCase(SimpleTestCase):
                                                only="/Root/module[1]") as f:
 
                     # Stories.
-                    self.assertEqual(set(f.stories), set([
+                    self.assertEqual(set(f.stories), {
                         'Stories/Story_article1u188.xml',
                         'Stories/Story_article1u19f.xml',
                         'Stories/Story_article1u1db.xml',
@@ -2203,15 +2199,13 @@ class IdmlTestCase(SimpleTestCase):
                         'Stories/Story_mainu11b.xml',
                         'Stories/Story_mainu139.xml',
                         'Stories/Story_mainudd.xml',
-                        'Stories/Story_mainue4.xml']
-                    ))
+                        'Stories/Story_mainue4.xml'})
 
                     # Spreads
-                    self.assertEqual(set(f.spreads), set([
+                    self.assertEqual(set(f.spreads), {
                         'Spreads/Spread_mainub6.xml',
                         'Spreads/Spread_mainubc.xml',
-                        'Spreads/Spread_mainuc3.xml']
-                    ))
+                        'Spreads/Spread_mainuc3.xml'})
 
                     self.assertEqual([(elt.tag, dict(elt.attrib)) for elt in
                                       f.get_spread_object_by_name("Spreads/Spread_mainub6.xml").dom.iter()], [
@@ -3570,7 +3564,7 @@ class IdmlTestCase(SimpleTestCase):
                                                only="/Root/module[1]") as f:
 
                     # Stories.
-                    self.assertEqual(set(f.stories), set([
+                    self.assertEqual(set(f.stories), {
                         'Stories/Story_article1u188.xml',
                         'Stories/Story_article1u19f.xml',
                         'Stories/Story_article1u1db.xml',
@@ -3578,15 +3572,13 @@ class IdmlTestCase(SimpleTestCase):
                         'Stories/Story_mainu11b.xml',
                         'Stories/Story_mainu139.xml',
                         'Stories/Story_mainudd.xml',
-                        'Stories/Story_mainue4.xml']
-                    ))
+                        'Stories/Story_mainue4.xml'})
 
                     # Spreads
-                    self.assertEqual(set(f.spreads), set([
+                    self.assertEqual(set(f.spreads), {
                         'Spreads/Spread_mainub6.xml',
                         'Spreads/Spread_mainubc.xml',
-                        'Spreads/Spread_mainuc3.xml']
-                    ))
+                        'Spreads/Spread_mainuc3.xml'})
 
     def test_insert_idml_with_elements_on_same_layer(self):
         shutil.copy2(os.path.join(IDMLFILES_DIR, "4-pages.idml"),
@@ -3704,11 +3696,10 @@ class IdmlTestCase(SimpleTestCase):
                 ]
                 with prefixed_edito.add_pages_from_idml(packages_to_add) as new_idml:
                     self.assertEqual(len(new_idml.pages), 5)
-                    self.assertEqual(set(new_idml.spreads), set([
+                    self.assertEqual(set(new_idml.spreads), {
                         'Spreads/Spread_editoub6.xml',
                         'Spreads/Spread_editoubc.xml',
-                        'Spreads/Spread_editoubd.xml']
-                    ))
+                        'Spreads/Spread_editoubd.xml'})
 
     def test_add_pages_from_idml_to_template(self):
         # Now we use an empty document to hold the pages.
@@ -3739,13 +3730,13 @@ class IdmlTestCase(SimpleTestCase):
                 ]
                 with prefixed_mag.add_pages_from_idml(packages_to_add) as f:
                     self.assertEqual(len(f.pages), 4)
-                    self.assertEqual(set(f.spreads), set(['Spreads/Spread_magub7.xml',
+                    self.assertEqual(set(f.spreads), {'Spreads/Spread_magub7.xml',
                                                           'Spreads/Spread_magub6.xml',
-                                                          'Spreads/Spread_magub8.xml']))
+                                                          'Spreads/Spread_magub8.xml'})
                     self.assertEqual({n.get("src") for n in f.designmap.spread_nodes},
-                                     set(['Spreads/Spread_magub7.xml',
+                                     {'Spreads/Spread_magub7.xml',
                                           'Spreads/Spread_magub6.xml',
-                                          'Spreads/Spread_magub8.xml']))
+                                          'Spreads/Spread_magub8.xml'})
 
     def test_add_note(self):
         self.maxDiff = None
