@@ -58,10 +58,7 @@ class InDesignSaveAsCommand(InDesignSoapCommand):
         super().execute()
         destinations = self.args.destinations.split(";")
         formats = map(self.parse_destination_arg, destinations)
-        if os.path.splitext(self.args.source)[1] == ".zip":
-            func = indesign.export_package_as
-        else:
-            func = indesign.save_as
+        func = indesign.export_package_as if os.path.splitext(self.args.source)[1] == ".zip" else indesign.save_as
         responses = func(self.args.source, formats, self.args.url, self.args.client_workdir,
                          self.args.server_workdir, self.args.server_path_style,
                          not self.args.no_clean_workdir, self.ftp_params)

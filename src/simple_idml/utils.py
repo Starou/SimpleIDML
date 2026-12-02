@@ -27,10 +27,7 @@ def increment_filename(filename):
     if not result:
         root_start, root_end = root[:-1], root[-1]
 
-        if root_end in ("z", "Z"):
-            root_end = "%sa" % root_end
-        else:
-            root_end = chr(ord(root_end) + 1)
+        root_end = "%sa" % root_end if root_end in ("z", "Z") else chr(ord(root_end) + 1)
 
         result = "%s%s" % (root_start, root_end)
 
