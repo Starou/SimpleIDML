@@ -462,7 +462,7 @@ class IDMLPackage(zipfile.ZipFile):
                                          ignorecontent_parent_flag=ignorecontent)
                             destination_node_child = next(destination_node_children, None)
                         # Source does not match destination. It is added, but only if the tag is mapped to a style.
-                        elif not ignorecontent and source_child.tag in self.style_mapping.character_style_mapping.keys():
+                        elif not ignorecontent and source_child.tag in self.style_mapping.character_style_mapping:
                             _import_new_node(source_child, at, element_id)
 
                     _move_siblings_content(at, element_id)
