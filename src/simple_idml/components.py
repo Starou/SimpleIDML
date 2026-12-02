@@ -819,10 +819,7 @@ class Page:
         x = x + item_transform[4]
         y = y + item_transform[5]
 
-        if x >= self.coordinates["x1"] and x <= self.coordinates["x2"]:
-            return True
-        else:
-            return False
+        return self.coordinates["x1"] <= x <= self.coordinates["x2"]
 
     def set_face(self, face):
         if self.face == face:
