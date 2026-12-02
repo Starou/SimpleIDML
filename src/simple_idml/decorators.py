@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 import os
 import shutil
 from tempfile import NamedTemporaryFile
@@ -12,6 +10,7 @@ def simple_decorator(decorator):
         g.__doc__ = f.__doc__
         g.__dict__.update(f.__dict__)
         return g
+
     new_decorator.__name__ = decorator.__name__
     new_decorator.__doc__ = decorator.__doc__
     new_decorator.__dict__.update(decorator.__dict__)
@@ -24,7 +23,7 @@ def use_working_copy(view_func):
         if idml_package.working_copy_path is not None:
             return view_func(idml_package, *args, **kwargs)
 
-        tmp_filename = NamedTemporaryFile().name
+        tmp_filename = NamedTemporaryFile().name  # noqa: SIM115 (only used to get a unique path)
         idml_package.extractall(tmp_filename)
         idml_package.working_copy_path = tmp_filename
         idml_package.init_lazy_references()
@@ -41,9 +40,10 @@ def use_working_copy(view_func):
                 raise err
 
         from simple_idml.idml import IDMLPackage  # pylint: disable=import-outside-toplevel
+
         # Create a new archive from the extracted one.
         tmp_package = IDMLPackage(f"{tmp_filename}.idml", mode="w")
-        for root, dirs, filenames in os.walk(tmp_filename):
+        for root, _dirs, filenames in os.walk(tmp_filename):
             for filename in filenames:
                 filename = os.path.join(root, filename)
                 arcname = filename.replace(tmp_filename, "")

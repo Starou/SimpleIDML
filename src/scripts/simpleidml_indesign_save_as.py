@@ -1,9 +1,9 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 import os
-from simple_idml.indesign import indesign
+
 from simple_idml.commands import InDesignSoapCommand
+from simple_idml.indesign import indesign
 
 
 class InDesignSaveAsCommand(InDesignSoapCommand):
@@ -51,21 +51,25 @@ class InDesignSaveAsCommand(InDesignSoapCommand):
 
     def __init__(self):
         super().__init__()
-        self.parser.add_argument('source', metavar='SOURCE', help="path/to/file.{indd|zip}")
-        self.parser.add_argument('destinations', metavar='DESTINATIONS', help="file1|opt1=a,opt2=b;file2|opt1=c")
+        self.parser.add_argument("source", metavar="SOURCE", help="path/to/file.{indd|zip}")
+        self.parser.add_argument("destinations", metavar="DESTINATIONS", help="file1|opt1=a,opt2=b;file2|opt1=c")
 
     def execute(self):
         super().execute()
         destinations = self.args.destinations.split(";")
         formats = map(self.parse_destination_arg, destinations)
-        if os.path.splitext(self.args.source)[1] == ".zip":
-            func = indesign.export_package_as
-        else:
-            func = indesign.save_as
-        responses = func(self.args.source, formats, self.args.url, self.args.client_workdir,
-                         self.args.server_workdir, self.args.server_path_style,
-                         not self.args.no_clean_workdir, self.ftp_params)
-        for response, destination in zip(responses, destinations):
+        func = indesign.export_package_as if os.path.splitext(self.args.source)[1] == ".zip" else indesign.save_as
+        responses = func(
+            self.args.source,
+            formats,
+            self.args.url,
+            self.args.client_workdir,
+            self.args.server_workdir,
+            self.args.server_path_style,
+            not self.args.no_clean_workdir,
+            self.ftp_params,
+        )
+        for response, destination in zip(responses, destinations, strict=False):
             self.save_as(response, destination)
 
     def parse_destination_arg(self, arg):
