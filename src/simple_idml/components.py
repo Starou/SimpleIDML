@@ -657,7 +657,7 @@ class StyleMapping(IDMLXMLFile):
         """Overriden because it may not exists in the package. """
         try:
             super().fobj
-        except (KeyError, IOError):
+        except (OSError, KeyError):
             if self.working_copy_path:
                 self._initialize_fobj()
         return self._fobj
