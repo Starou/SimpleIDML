@@ -188,7 +188,7 @@ class UtilsTestCase(unittest.TestCase):
             def bark(self):
                 return "Woof!"
 
-        class Bar(object):
+        class Bar:
             b = "b"
 
             def __init__(self):

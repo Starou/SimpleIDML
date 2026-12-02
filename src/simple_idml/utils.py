@@ -65,7 +65,7 @@ def str_is_prefixed(prefix, strng):
     return False
 
 
-class Proxy(object):
+class Proxy:
     def __init__(self, target):
         self._target = target
 

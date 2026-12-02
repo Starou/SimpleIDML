@@ -14,7 +14,7 @@ CURRENT_DIR = os.path.abspath(os.path.split(__file__)[0])
 SCRIPTS_DIR = os.path.join(CURRENT_DIR, "scripts")
 
 
-class InDesignSoapScript(object):
+class InDesignSoapScript:
     javascript_basename = None
 
     def __init__(self, server_url, client_workdir, server_workdir, server_path_style="posix",

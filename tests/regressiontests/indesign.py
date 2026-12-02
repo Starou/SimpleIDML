@@ -125,7 +125,7 @@ class OpenerDirectorMock(OpenerDirector):
             return open(os.path.join(SOAP_DIR, 'indesign-service.xml'))
 
 
-class SoapResponse(object):
+class SoapResponse:
     def __init__(self, errorNumber=0):
         self.errorNumber = errorNumber
 
