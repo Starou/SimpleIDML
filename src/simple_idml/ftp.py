@@ -135,7 +135,7 @@ def zip_tree(tree, destination):
     # http://stackoverflow.com/a/17080988/113036
     relroot = os.path.abspath(os.path.join(tree, os.pardir))
     with zipfile.ZipFile(destination, "w", zipfile.ZIP_DEFLATED) as zfile:
-        for root, dirs, files in os.walk(tree):
+        for root, _dirs, files in os.walk(tree):
             # add directory (needed for empty dirs)
             zfile.write(root, os.path.relpath(root, relroot))
             for file in files:

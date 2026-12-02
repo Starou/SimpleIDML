@@ -42,7 +42,7 @@ def use_working_copy(view_func):
         from simple_idml.idml import IDMLPackage  # pylint: disable=import-outside-toplevel
         # Create a new archive from the extracted one.
         tmp_package = IDMLPackage(f"{tmp_filename}.idml", mode="w")
-        for root, dirs, filenames in os.walk(tmp_filename):
+        for root, _dirs, filenames in os.walk(tmp_filename):
             for filename in filenames:
                 filename = os.path.join(root, filename)
                 arcname = filename.replace(tmp_filename, "")

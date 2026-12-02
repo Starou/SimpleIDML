@@ -17,7 +17,7 @@ def load_suite_tests(only=None):
         only_test_case = args[1:] and args[1] or None
         only_function = args[2:] and args[2] or None
     suites = []
-    for dirpath, dirnames, filenames in os.walk(REGRESSION_TEST_DIRNAME):
+    for dirpath, _dirnames, filenames in os.walk(REGRESSION_TEST_DIRNAME):
         for f in filenames:
             basename, ext = os.path.splitext(f)
             if (ext == '.py') and (not only_module or (only_module == basename)):

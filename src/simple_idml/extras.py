@@ -11,7 +11,7 @@ def create_idml_package_from_dir(src_dir, destination):
         raise OSError(f"{destination} already exist.")
 
     with IDMLPackage(destination, mode="w") as package:
-        for root, dirs, filenames in os.walk(src_dir):
+        for root, _dirs, filenames in os.walk(src_dir):
             for filename in filenames:
                 if filename in ['.DS_Store']:
                     continue

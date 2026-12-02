@@ -64,7 +64,7 @@ class IDMLPackage(zipfile.ZipFile):
         if not self.working_copy_path:
             return zipfile.ZipFile.namelist(self)
         namelist = []
-        for root, dirs, filenames in os.walk(self.working_copy_path):
+        for root, _dirs, filenames in os.walk(self.working_copy_path):
             rel_root = root.replace(self.working_copy_path, "")[1:]
             for filename in filenames:
                 namelist.append("%(rel_root)s%(sep)s%(filename)s" % {

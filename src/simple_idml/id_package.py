@@ -40,7 +40,7 @@ def merge_font_lst(font_lst_files):
             content_out = [first[1]]
             break
 
-    for filename, content in font_lst_files:
+    for _filename, content in font_lst_files:
         if content != "":
             # Remove the header (3 first lines).
             lines = content.split("\n")[3:]
