@@ -60,7 +60,7 @@ def compare_xml(want, got):
         got_children = children(got_element)
         if len(want_children) != len(got_children):
             return False
-        return all(check_element(want, got) for want, got in zip(want_children, got_children))
+        return all(check_element(want, got) for want, got in zip(want_children, got_children, strict=False))
 
     def first_node(document):
         for node in document.childNodes:

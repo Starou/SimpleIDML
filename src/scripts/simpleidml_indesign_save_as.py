@@ -69,7 +69,7 @@ class InDesignSaveAsCommand(InDesignSoapCommand):
             not self.args.no_clean_workdir,
             self.ftp_params,
         )
-        for response, destination in zip(responses, destinations):
+        for response, destination in zip(responses, destinations, strict=False):
             self.save_as(response, destination)
 
     def parse_destination_arg(self, arg):

@@ -472,6 +472,7 @@ class IDMLPackage(zipfile.ZipFile):
                     for s, d in zip(
                         source_node_children,
                         [self.xml_structure_tree.getpath(c) for c in destination_node.iterchildren()],
+                        strict=False,
                     ):
                         _import_node(s, at=d, ignorecontent_parent_flag=ignorecontent)
 
@@ -519,7 +520,9 @@ class IDMLPackage(zipfile.ZipFile):
 
             if destination_node_children_tags == source_node_children_tags:
                 for s, d in zip(
-                    source_node_children, [self.xml_structure_tree.getpath(c) for c in destination_node_children]
+                    source_node_children,
+                    [self.xml_structure_tree.getpath(c) for c in destination_node_children],
+                    strict=False,
                 ):
                     self._clear_destination(s, at=d)
 
