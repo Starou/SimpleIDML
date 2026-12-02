@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 """A Wrapper over ftplib and filesystem operations. """
 

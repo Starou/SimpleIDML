@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 from simple_idml.commands import InDesignSoapCommand
 from simple_idml.indesign.indesign import ListProfiles
