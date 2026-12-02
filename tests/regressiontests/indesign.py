@@ -6,9 +6,9 @@ import shutil
 import unittest
 import zipfile
 from io import BytesIO
+from unittest import mock
 from urllib.request import OpenerDirector
 
-import mock
 from suds.client import ServiceSelector
 
 from simple_idml.indesign import indesign
