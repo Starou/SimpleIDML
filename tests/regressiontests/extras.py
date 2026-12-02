@@ -13,7 +13,7 @@ OUTPUT_DIR = os.path.join(CURRENT_DIR, "outputs")
 
 class ExtrasTestCase(unittest.TestCase):
     def setUp(self):
-        super(ExtrasTestCase, self).setUp()
+        super().setUp()
         for f in glob.glob(os.path.join(OUTPUT_DIR, "*")):
             if os.path.isdir(f):
                 shutil.rmtree(f)

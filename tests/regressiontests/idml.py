@@ -37,7 +37,7 @@ def memory_dump():
 
 class IdmlTestCase(SimpleTestCase):
     def setUp(self):
-        super(IdmlTestCase, self).setUp()
+        super().setUp()
         self.maxDiff = None
         for f in glob.glob(os.path.join(OUTPUT_DIR, "*")):
             if os.path.isdir(f):

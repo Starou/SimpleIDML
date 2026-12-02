@@ -24,7 +24,7 @@ SERVER_WORKDIR = os.path.join(CURRENT_DIR, "workdir")
 
 class InDesignTestCase(unittest.TestCase):
     def setUp(self):
-        super(InDesignTestCase, self).setUp()
+        super().setUp()
         # although 'future' wraps urllib2 we still need to mock urllib2.
         self.u2open_patcher = mock.patch('urllib.request.OpenerDirector')
         self.u2open_mock = self.u2open_patcher.start()

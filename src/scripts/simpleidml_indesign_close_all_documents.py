@@ -8,7 +8,7 @@ class InDesignCloseAllDocs(InDesignSoapCommand):
     description = "SOAP call to a InDesignServer to close all documents."
 
     def execute(self):
-        super(InDesignCloseAllDocs, self).execute()
+        super().execute()
         script = CloseAllDocuments(self.args.url, self.args.client_workdir, self.args.server_workdir,
                                    self.args.server_path_style, self.ftp_params)
         script.execute()

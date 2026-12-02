@@ -8,14 +8,14 @@ class InDesignListProfiles(InDesignSoapCommand):
     description = """List the available joboptions files on a server (in an exception message...) """
 
     def execute(self):
-        super(InDesignListProfiles, self).execute()
+        super().execute()
         script = ListProfiles(self.args.url, self.args.client_workdir, self.args.server_workdir,
                               self.args.server_path_style, self.ftp_params)
         script.execute()
 
     def set_suds_logging(self):
         self.args.verbose = True
-        super(InDesignListProfiles, self).set_suds_logging()
+        super().set_suds_logging()
 
 
 def main():
