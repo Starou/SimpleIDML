@@ -1032,7 +1032,7 @@ class IDMLPackage(zipfile.ZipFile):
         # The spread synchronization is done outside.
         return new_spread
 
-    def get_spread_elements_by_layer(self, layer_name=None, layer_id=None, excluded_tags=[]):
+    def get_spread_elements_by_layer(self, layer_name=None, layer_id=None, excluded_tags=()):
         layer_id = layer_id or self.get_layer_id_by_name(layer_name)
 
         spread_elements = []
