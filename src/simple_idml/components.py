@@ -115,7 +115,7 @@ class IDMLXMLFile:
     def synchronize(self):
         # Explicit initialization of dom from self._fobj before reset
         # because in tostring() we get the dom from this file if None.
-        self.dom  # pylint: disable=pointless-statement
+        self.dom  # noqa: B018  # pylint: disable=pointless-statement
         self.fobj.close()
         self._fobj = None
 
@@ -656,7 +656,7 @@ class StyleMapping(IDMLXMLFile):
     def fobj(self):
         """Overriden because it may not exists in the package. """
         try:
-            super().fobj
+            super().fobj  # noqa: B018 (triggers the lazy loading)
         except (OSError, KeyError):
             if self.working_copy_path:
                 self._initialize_fobj()
@@ -666,7 +666,7 @@ class StyleMapping(IDMLXMLFile):
     def dom(self):
         """Overriden because it may not exists in the package. """
         try:
-            super().dom
+            super().dom  # noqa: B018 (triggers the lazy loading)
         except AttributeError:
             self._dom = etree.fromstring(self.initial_dom.encode("utf-8"))
         return self._dom

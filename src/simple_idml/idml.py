@@ -577,7 +577,7 @@ class IDMLPackage(zipfile.ZipFile):
             story = self.get_story_object_by_xpath(xpath)
 
             try:
-                story.fobj
+                story.fobj  # noqa: B018 (raises KeyError if the story file does not exist)
             except KeyError:
                 story_content_and_xmlelement_nodes = []
             else:
