@@ -68,11 +68,11 @@ class IDMLPackage(zipfile.ZipFile):
         for root, _dirs, filenames in os.walk(self.working_copy_path):
             rel_root = root.replace(self.working_copy_path, "")[1:]
             for filename in filenames:
-                namelist.append("%(rel_root)s%(sep)s%(filename)s" % {
-                    'rel_root': rel_root,
-                    'sep': rel_root and "/" or "",
-                    'filename': filename
-                })
+                namelist.append("{rel_root}{sep}{filename}".format(
+                    rel_root=rel_root,
+                    sep=rel_root and "/" or "",
+                    filename=filename,
+                ))
         return namelist
 
     def contentfile_namelist(self):
@@ -243,7 +243,7 @@ class IDMLPackage(zipfile.ZipFile):
         return self._get_story_ids_for_stories(self.stories_for_node(node_path))
 
     def _get_story_ids_for_stories(self, stories):
-        rx_story_id = re.compile(r"%s/Story_([\w]+)\.xml" % STORIES_DIRNAME)
+        rx_story_id = re.compile(rf"{STORIES_DIRNAME}/Story_([\w]+)\.xml")
         return [rx_story_id.match(elt).group(1) for elt in stories]
 
     @property
@@ -1038,9 +1038,10 @@ class IDMLPackage(zipfile.ZipFile):
         spread_elements = []
         for spread_object in self.spreads_objects:
             spread_elements.extend(spread_object.dom.xpath(
-                ".//*%(excluded_tags)s[@ItemLayer='%(layer_id)s']" % {
-                    'excluded_tags': "".join([f"[not(self::{e})]" for e in excluded_tags]),
-                    'layer_id': layer_id}))
+                ".//*{excluded_tags}[@ItemLayer='{layer_id}']".format(
+                    excluded_tags="".join([f"[not(self::{e})]" for e in excluded_tags]),
+                    layer_id=layer_id,
+                )))
 
         return spread_elements
 

@@ -141,7 +141,7 @@ class ServiceSelectorMock(ServiceSelector):
             extra_params = script_args
             if script == indesign.PackageForPrint.javascript_basename:
                 os.mkdir(dst_filename)  # Create the destination dir.
-                dst_filename = "%s.zip" % dst_filename
+                dst_filename = f"{dst_filename}.zip"
 
             # Create the file in workdir and write something testable in it.
             with open(dst_filename, "w+") as f:

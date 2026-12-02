@@ -19,7 +19,7 @@ class DesignmapTestCase(unittest.TestCase):
     def test_repr(self):
         idml_file = IDMLPackage(os.path.join(IDMLFILES_DIR, "4-pages.idml"), mode="r")
         designmap = idml_file.designmap
-        self.assertEqual(repr(designmap), '<Designmap object designmap.xml at %s>' % hex(id(designmap)))
+        self.assertEqual(repr(designmap), f'<Designmap object designmap.xml at {hex(id(designmap))}>')
         idml_file.close()
 
     def test_layer_nodes(self):
@@ -445,7 +445,7 @@ class XMLElementTestCase(unittest.TestCase):
         elt = XMLElement(node)
         self.assertEqual(
             repr(elt),
-            '<Element XMLElement at %s> {Self: di3i4i1, MarkupTag: XMLTag/main_picture, XMLContent: u143}' % hex(id(elt.element))
+            f'<Element XMLElement at {hex(id(elt.element))}> {{Self: di3i4i1, MarkupTag: XMLTag/main_picture, XMLContent: u143}}'
         )
 
     def test_attributes(self):

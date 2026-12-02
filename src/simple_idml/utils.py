@@ -22,21 +22,21 @@ def increment_filename(filename):
     except AttributeError:
         pass
     else:
-        result = "%s%s" % (root_start, str(int(root_number_end) + 1))
+        result = f"{root_start}{str(int(root_number_end) + 1)}"
 
     if not result:
         root_start, root_end = root[:-1], root[-1]
 
-        root_end = "%sa" % root_end if root_end in ("z", "Z") else chr(ord(root_end) + 1)
+        root_end = f"{root_end}a" if root_end in ("z", "Z") else chr(ord(root_end) + 1)
 
-        result = "%s%s" % (root_start, root_end)
+        result = f"{root_start}{root_end}"
 
-    return "%(dirname)s%(sep)s%(root)s%(ext)s" % {
-        'dirname': dirname,
-        'sep': dirname and "/" or "",
-        'root': result,
-        'ext': ext
-    }
+    return "{dirname}{sep}{root}{ext}".format(
+        dirname=dirname,
+        sep=dirname and "/" or "",
+        root=result,
+        ext=ext,
+    )
 
 
 def prefix_content_filename(filename, prefix, mode):
@@ -45,19 +45,19 @@ def prefix_content_filename(filename, prefix, mode):
     elif mode == "filename":
         rx = rx_contentfile_name
     start, end = rx.match(filename).groups()
-    return "%s%s%s" % (start, prefix, end)
+    return f"{start}{prefix}{end}"
 
 
 def increment_xmltag_id(xmltag_id, position="sibling"):
     if position == "sibling":
         root, last_number = rx_xmltag_sibling_id.match(xmltag_id).groups()
-        return "%s%d" % (root, int(last_number) + 1)
+        return f"{root}{int(last_number) + 1}"
     elif position == "child":
-        return "%si1" % xmltag_id
+        return f"{xmltag_id}i1"
 
 
 def str_is_prefixed(prefix, strng):
-    return bool(re.match("^%s.+$" % prefix, strng))
+    return bool(re.match(f"^{prefix}.+$", strng))
 
 
 class Proxy:
@@ -88,9 +88,9 @@ def tree_to_etree_dom(tree):
             else:
                 node_children = node.getchildren()
                 if len(node_children) == 0:
-                    node.text = "%s%s" % (node.text or "", c or "")
+                    node.text = "{}{}".format(node.text or "", c or "")
                 else:
-                    node_children[-1].tail = "%s%s" % (node_children[-1].tail or "", c or "")
+                    node_children[-1].tail = "{}{}".format(node_children[-1].tail or "", c or "")
 
     dom = etree.Element(tree["tag"], **tree.get("attrs", {}))
     _set_node_content(dom, tree)

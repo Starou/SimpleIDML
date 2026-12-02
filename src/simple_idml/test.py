@@ -17,11 +17,11 @@ class SimpleTestCase(unittest.TestCase):
         try:
             result = compare_xml(xml1, xml2)
         except Exception as e:
-            standardMsg = 'First or second argument is not valid XML\n%s' % e
+            standardMsg = f'First or second argument is not valid XML\n{e}'
             self.fail(self._formatMessage(msg, standardMsg))
         else:
             if not result:
-                standardMsg = '%s != %s' % (safe_repr(xml1, True), safe_repr(xml2, True))
+                standardMsg = f'{safe_repr(xml1, True)} != {safe_repr(xml2, True)}'
                 self.fail(self._formatMessage(msg, standardMsg))
 
 

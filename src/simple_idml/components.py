@@ -550,13 +550,13 @@ class Designmap(IDMLXMLFile):
     def set_style_mapping_node(self):
         """Do it only if self.style_mapping_node is None."""
         self.dom.append(
-            etree.Element("{%s}Mapping" % IdPkgNS, src=StyleMapping.name)
+            etree.Element(f"{{{IdPkgNS}}}Mapping", src=StyleMapping.name)
         )
 
     def add_spread(self, spread):
         if self.spread_nodes:
             self.spread_nodes[-1].addnext(
-                etree.Element("{%s}Spread" % IdPkgNS, src=spread.name)
+                etree.Element(f"{{{IdPkgNS}}}Spread", src=spread.name)
             )
 
     def prefix(self, prefix):
@@ -847,7 +847,7 @@ class XMLElement(Proxy):
     """A proxy over the etree.Element to represent XMLElement nodes in Story files. """
     def __repr__(self):
         if self.element is not None:
-            return "%s {%s}" % (repr(self.element), ", ".join(["%s: %s" % (k, v) for k, v in self.element.items()]))
+            return "{} {{{}}}".format(repr(self.element), ", ".join([f"{k}: {v}" for k, v in self.element.items()]))
         return "XMLElement (no element)"
 
     def __init__(self, element=None, tag=None):

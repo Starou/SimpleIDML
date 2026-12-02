@@ -111,14 +111,14 @@ def zip_dir(dirname, zip_filename, ftp_params=None):
         tmp_dirname = mkdtemp()
         tmp_zip_filename = os.path.join(tmp_dirname, os.path.basename(zip_filename))
 
-        cmd = 'wget -r %(no_passive)s --ftp-user="%(user)s" --ftp-password="%(passwd)s" ftp://%(url)s/%(dirname)s -P %(dst)s -nH -nv' % {
-            'user': ftp_params['auth'][1],
-            'passwd': ftp_params['auth'][2],
-            'url': ftp_params['auth'][0],
-            'no_passive': ftp_params['passive'] and "" or "--no-passive-ftp",
-            'dirname': dirname,
-            'dst': tmp_dirname
-        }
+        cmd = 'wget -r {no_passive} --ftp-user="{user}" --ftp-password="{passwd}" ftp://{url}/{dirname} -P {dst} -nH -nv'.format(
+            user=ftp_params['auth'][1],
+            passwd=ftp_params['auth'][2],
+            url=ftp_params['auth'][0],
+            no_passive=ftp_params['passive'] and "" or "--no-passive-ftp",
+            dirname=dirname,
+            dst=tmp_dirname,
+        )
         proc = subprocess.Popen(shlex.split(cmd))
         proc.wait()
 
