@@ -825,7 +825,7 @@ class IdmlTestCase(SimpleTestCase):
                      os.path.join(OUTPUT_DIR, "4-pages.idml"))
 
         with IDMLPackage(os.path.join(OUTPUT_DIR, "4-pages.idml")) as idml_file:
-            self.assertRaises(BaseException, idml_file.prefix, "bad-prefix")
+            self.assertRaisesRegex(BaseException, "Prefix must be alphanumeric", idml_file.prefix, "bad-prefix")
             with idml_file.prefix("FOO") as prefixed_f:
 
                 # Spreads.
