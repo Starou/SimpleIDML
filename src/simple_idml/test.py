@@ -2,7 +2,6 @@
 
 import re
 import unittest
-from builtins import zip
 from xml.dom.minidom import Node, parseString
 
 
