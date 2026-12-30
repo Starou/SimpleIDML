@@ -36,7 +36,7 @@ Or:
 Python support
 --------------
 
-- Python 3: 3.9+
+- Python 3: 3.11+
 
 Any questions?
 --------------
@@ -458,6 +458,18 @@ installed in your PATH.
 
 Revisions
 =========
+
+1.4.0a
+------
+
+- Support Python 3.11, 3.12 and 3.13.
+- Codebase linted and formatted with Ruff, now enforced by the CI (issue #82).
+- The ``mock`` package is no longer needed to run the tests (``unittest.mock`` is used).
+
+Backward incompatibilities
+''''''''''''''''''''''''''
+
+- Python 3.9 and 3.10 are no longer supported.
 
 1.3.3
 -----

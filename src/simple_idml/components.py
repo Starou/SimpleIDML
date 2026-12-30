@@ -1,14 +1,14 @@
-# -*- coding: utf-8 -*-
-
+import contextlib
 import copy
 import datetime
 import os
 import re
 from decimal import Decimal
+
 from lxml import etree
-from simple_idml import IdPkgNS, BACKINGSTORY
-from simple_idml.utils import increment_xmltag_id, prefix_content_filename, deepcopy_element_as
-from simple_idml.utils import Proxy
+
+from simple_idml import BACKINGSTORY, IdPkgNS
+from simple_idml.utils import Proxy, deepcopy_element_as, increment_xmltag_id, prefix_content_filename
 
 RECTO = "recto"
 VERSO = "verso"
@@ -16,8 +16,9 @@ VERSO = "verso"
 rx_node_name_from_xml_name = re.compile(r"[\w]+/[\w]+_([\w]+)\.xml")
 
 
-class IDMLXMLFile():
-    """Abstract class for various XML files found in IDML Packages. """
+class IDMLXMLFile:
+    """Abstract class for various XML files found in IDML Packages."""
+
     name = None
     doctype = None
     excluded_tags_for_prefix = (
@@ -53,8 +54,8 @@ class IDMLXMLFile():
         "PreviousTextFrame",
     )
     prefixable_content_tags = (
-        'ParagraphShadingColor',
-        'ParagraphBorderColor',
+        "ParagraphShadingColor",
+        "ParagraphBorderColor",
     )
 
     def __init__(self, idml_package, working_copy_path=None):
@@ -71,7 +72,7 @@ class IDMLXMLFile():
         if self._fobj is None:
             if self.working_copy_path:
                 filename = os.path.join(self.working_copy_path, self.name)
-                fobj = open(filename, mode="rb+")
+                fobj = open(filename, mode="rb+")  # noqa: SIM115 (kept open, closed in synchronize())
             else:
                 fobj = self.idml_package.open(self.name, mode="r")
             self._fobj = fobj
@@ -87,17 +88,14 @@ class IDMLXMLFile():
                 # Python3: when the fobj come from Story.create()
                 # it is strictly a textfile that cannot be implicitly
                 # read as a bytestring (required by etree.fromstring()).
-                dom = etree.fromstring(xml.encode('utf-8'))
+                dom = etree.fromstring(xml.encode("utf-8"))
             self._dom = dom
             self._fobj.close()
             self._fobj = None
         return self._dom
 
     def tostring(self):
-        kwargs = {"xml_declaration": True,
-                  "encoding": "UTF-8",
-                  "standalone": True,
-                  "pretty_print": True}
+        kwargs = {"xml_declaration": True, "encoding": "UTF-8", "standalone": True, "pretty_print": True}
 
         if etree.LXML_VERSION < (2, 3):
             strn = etree.tostring(self.dom, **kwargs)
@@ -115,7 +113,7 @@ class IDMLXMLFile():
     def synchronize(self):
         # Explicit initialization of dom from self._fobj before reset
         # because in tostring() we get the dom from this file if None.
-        self.dom  # pylint: disable=pointless-statement
+        self.dom  # noqa: B018  # pylint: disable=pointless-statement
         self.fobj.close()
         self._fobj = None
 
@@ -136,7 +134,7 @@ class IDMLXMLFile():
 
     def prefix_references(self, prefix):
         """Update references inside various XML files found in an IDML package
-           after a call to prefix()."""
+        after a call to prefix()."""
 
         # <XMLElement Self="di2i3" MarkupTag="XMLTag/article" XMLContent="u102"/>
         # <[Spread|Page|...] Self="ub6" FlattenerOverride="Default"
@@ -150,14 +148,13 @@ class IDMLXMLFile():
                 elt.text = f"{prefix}{elt.text}"
             for attr in self.prefixable_attrs:
                 if elt.get(attr):
-                    if attr in ['NextTextFrame', 'PreviousTextFrame'] and elt.get(attr) == 'n':
+                    if attr in ["NextTextFrame", "PreviousTextFrame"] and elt.get(attr) == "n":
                         continue
                     elt.set(attr, f"{prefix}{elt.get(attr)}")
 
         # <idPkg:Spread src="Spreads/Spread_ub6.xml"/>
         # <idPkg:Story src="Stories/Story_u139.xml"/>
-        for elt in self.dom.xpath(".//idPkg:Spread | .//idPkg:Story",
-                                  namespaces={'idPkg': IdPkgNS}):
+        for elt in self.dom.xpath(".//idPkg:Spread | .//idPkg:Story", namespaces={"idPkg": IdPkgNS}):
             if elt.get("src"):
                 elt.set("src", prefix_content_filename(elt.get("src"), prefix, "ref"))
 
@@ -168,7 +165,7 @@ class IDMLXMLFile():
             elt[0].set("StoryList", " ".join([f"{prefix}{s}" for s in elt[0].get("StoryList").split(" ")]))
 
     def set_element_resource_path(self, element_id, resource_path, synchronize=False):
-        """ For Spread and Story subclasses only (this comment is a call for a Mixin). """
+        """For Spread and Story subclasses only (this comment is a call for a Mixin)."""
         # the element may not be an <XMLElement> (so tag="*").
         elt = self.get_element_by_id(element_id, tag="*")
         if elt is None:
@@ -180,7 +177,7 @@ class IDMLXMLFile():
                 self.synchronize()
 
     def remove_xml_element_page_items(self, element_id, synchronize=False):
-        """Page items are sometimes in Stories rather in Spread. """
+        """Page items are sometimes in Stories rather in Spread."""
         elt = self.get_element_by_id(element_id)
         if elt.get("NoTextMarker"):
             elt.attrib.pop("NoTextMarker")
@@ -201,27 +198,27 @@ class MasterSpread(IDMLXMLFile):
 class Spread(IDMLXMLFile):
     """
 
-        Spread coordinates system
-        -------------------------
+         Spread coordinates system
+         -------------------------
 
-                        _ -Y
-       _________________|__________________
-      |                 |                  |
-      |                 |                  |
-      |                 |                  |
-      |                 |                  |
-      |                 |                  |
-   -X |                 | (0,0)            | +X
-   |--|-----------------+-------------------->
-      |                 |                  |
-      |                 |                  |
-      |                 |                  |
-      |                 |                  |
-      |                 |                  |
-      |                 |                  |
-      |_________________|__________________|
-                        |
-                        ˇ +Y
+                         _ -Y
+        _________________|__________________
+       |                 |                  |
+       |                 |                  |
+       |                 |                  |
+       |                 |                  |
+       |                 |                  |
+    -X |                 | (0,0)            | +X
+    |--|-----------------+-------------------->
+       |                 |                  |
+       |                 |                  |
+       |                 |                  |
+       |                 |                  |
+       |                 |                  |
+       |                 |                  |
+       |_________________|__________________|
+                         |
+                         ˇ +Y
     """
 
     def __init__(self, idml_package, name, working_copy_path=None):
@@ -245,7 +242,7 @@ class Spread(IDMLXMLFile):
         return self._node
 
     def add_page(self, page):
-        """ Spread only manage 2 pages. """
+        """Spread only manage 2 pages."""
         if self.pages:
             # the last page is also the first (and only) one here and is a verso (front).
             face_required = RECTO
@@ -268,8 +265,7 @@ class Spread(IDMLXMLFile):
         # So we force the setting from the inserted page and use those references
         # to move the items if the face has to be changed.
         items_references = [item.get("Self") for item in page.page_items]
-        last_page.page_items = [item for item in last_page.page_items
-                                if item.get("Self") in items_references]
+        last_page.page_items = [item for item in last_page.page_items if item.get("Self") in items_references]
         last_page.set_face(face_required)
 
     def clear(self):
@@ -319,11 +315,9 @@ class Spread(IDMLXMLFile):
         # These attributes and subelements must be removed.
         del textframe.attrib["StoryTitle"]  # Suppose it is always present.
         for sub_elt_name in ("InCopyExportOption", "FrameFittingOption", "ObjectExportOption"):
-            try:
+            # TypeError: there is not such subelement.
+            with contextlib.suppress(TypeError):
                 textframe.remove(textframe.find(sub_elt_name))
-            # There is not such subelement.
-            except TypeError:
-                pass
         rectangle.addnext(textframe)
         self.node.remove(rectangle)
 
@@ -349,7 +343,7 @@ class Story(IDMLXMLFile):
         # Difficult to do it in .fobj() because we don't always need
         # to create a unexisting file.
         filename = os.path.join(working_copy_path, story_name)
-        story._fobj = open(filename, mode="w+")
+        story._fobj = open(filename, mode="w+")  # noqa: SIM115 (kept open as the story file object)
         story.fobj.write(
             f"""<?xml version='1.0' encoding='UTF-8' standalone='yes'?>
    <idPkg:Story xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging" DOMVersion="7.5">
@@ -359,7 +353,8 @@ class Story(IDMLXMLFile):
        <XMLElement Self="{xml_element_id}" MarkupTag="XMLTag/{xml_element_tag}" XMLContent="{story_id}" />
      </Story>
 </idPkg:Story>
-""")
+"""  # noqa: E501 (XML template)
+        )
 
         story.fobj.close()
         story._fobj = None
@@ -411,19 +406,23 @@ class Story(IDMLXMLFile):
             content_node.text = ""
 
     def get_element_content_nodes(self, element):
-        return element.xpath(("./ParagraphStyleRange/CharacterStyleRange/Content | "
-                              "./CharacterStyleRange/Content | "
-                              "./XMLElement/CharacterStyleRange/Content | "
-                              "./Content"))
+        return element.xpath(
+            "./ParagraphStyleRange/CharacterStyleRange/Content | "
+            "./CharacterStyleRange/Content | "
+            "./XMLElement/CharacterStyleRange/Content | "
+            "./Content"
+        )
 
     def get_element_content_and_xmlelement_nodes(self, element):
-        return element.xpath(("./ParagraphStyleRange/CharacterStyleRange/Content | "
-                              "./CharacterStyleRange/Content | "
-                              "./ParagraphStyleRange/CharacterStyleRange/XMLElement | "
-                              "./CharacterStyleRange/XMLElement | "
-                              "./ParagraphStyleRange/XMLElement | "
-                              "./XMLElement | "
-                              "./Content"))
+        return element.xpath(
+            "./ParagraphStyleRange/CharacterStyleRange/Content | "
+            "./CharacterStyleRange/Content | "
+            "./ParagraphStyleRange/CharacterStyleRange/XMLElement | "
+            "./CharacterStyleRange/XMLElement | "
+            "./ParagraphStyleRange/XMLElement | "
+            "./XMLElement | "
+            "./Content"
+        )
 
     def set_element_id(self, element):
         ref_element = list(element.itersiblings(tag="XMLElement", preceding=True))
@@ -449,7 +448,7 @@ class Story(IDMLXMLFile):
         elt = self.get_element_by_id(element_id).element
 
         for i, child in enumerate(elt.iterchildren()):
-            if i == 0 and keep_style and child.tag in ['ParagraphStyleRange', 'CharacterStyleRange']:
+            if i == 0 and keep_style and child.tag in ["ParagraphStyleRange", "CharacterStyleRange"]:
                 continue
             elt.remove(child)
         if synchronize:
@@ -475,7 +474,7 @@ class Story(IDMLXMLFile):
                                                     <Content>{note}</Content>
                                                 </CharacterStyleRange>
                                             </ParagraphStyleRange>
-                                        </Note>""")
+                                        </Note>""")  # noqa: E501 (XML template)
         element.insert(0, note_node)
 
 
@@ -504,7 +503,7 @@ class Designmap(IDMLXMLFile):
     @property
     def spread_nodes(self):
         if self._spread_nodes is None:
-            nodes = self.dom.findall("idPkg:Spread", namespaces={'idPkg': IdPkgNS})
+            nodes = self.dom.findall("idPkg:Spread", namespaces={"idPkg": IdPkgNS})
             self._spread_nodes = nodes
         return self._spread_nodes
 
@@ -544,21 +543,17 @@ class Designmap(IDMLXMLFile):
     def style_mapping_node(self):
         """<idPkg:Mapping src="XML/Mapping.xml"/>"""
         if self._style_mapping_node is None:
-            node = self.dom.find("idPkg:Mapping", namespaces={'idPkg': IdPkgNS})
+            node = self.dom.find("idPkg:Mapping", namespaces={"idPkg": IdPkgNS})
             self._style_mapping_node = node
         return self._style_mapping_node
 
     def set_style_mapping_node(self):
         """Do it only if self.style_mapping_node is None."""
-        self.dom.append(
-            etree.Element("{%s}Mapping" % IdPkgNS, src=StyleMapping.name)
-        )
+        self.dom.append(etree.Element(f"{{{IdPkgNS}}}Mapping", src=StyleMapping.name))
 
     def add_spread(self, spread):
         if self.spread_nodes:
-            self.spread_nodes[-1].addnext(
-                etree.Element("{%s}Spread" % IdPkgNS, src=spread.name)
-            )
+            self.spread_nodes[-1].addnext(etree.Element(f"{{{IdPkgNS}}}Spread", src=spread.name))
 
     def prefix(self, prefix):
         self.prefix_active_layer(prefix)
@@ -580,8 +575,11 @@ class Designmap(IDMLXMLFile):
 
         # Add <idPkg:Story src="Stories/Story_[name].xml"/> elements.
         for story in stories:
-            elt.append(etree.Element("{http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging}Story",
-                                     src=f"Stories/Story_{story}.xml"))
+            elt.append(
+                etree.Element(
+                    "{http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging}Story", src=f"Stories/Story_{story}.xml"
+                )
+            )
 
     def add_layer_nodes(self, layer_nodes):
         current_layers_ids = [layer.get("Self") for layer in self.layer_nodes]
@@ -633,20 +631,23 @@ class Style(IDMLXMLFile):
         return self.dom.xpath(f".//CharacterStyle[@Self='{style_name}']")[0]
 
     def style_groups(self):
-        """ Groups are `RootCharacterStyleGroup', `RootParagraphStyleGroup' etc. """
-        return [elt for elt in self.dom.xpath("/idPkg:Styles/*", namespaces={'idPkg': IdPkgNS})
-                if re.match(r"^.+Group$", elt.tag)]
+        """Groups are `RootCharacterStyleGroup', `RootParagraphStyleGroup' etc."""
+        return [
+            elt
+            for elt in self.dom.xpath("/idPkg:Styles/*", namespaces={"idPkg": IdPkgNS})
+            if re.match(r"^.+Group$", elt.tag)
+        ]
 
     def get_root(self):
-        return self.dom.xpath("/idPkg:Styles", namespaces={'idPkg': IdPkgNS})[0]
+        return self.dom.xpath("/idPkg:Styles", namespaces={"idPkg": IdPkgNS})[0]
 
 
 class StyleMapping(IDMLXMLFile):
     name = "XML/Mapping.xml"
-    initial_dom = ("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\
-                   <idPkg:Mapping xmlns:idPkg=\"http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging\"\
-                   DOMVersion=\"7.5\">\
-                   </idPkg:Mapping>")
+    initial_dom = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\
+                   <idPkg:Mapping xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging"\
+                   DOMVersion="7.5">\
+                   </idPkg:Mapping>'
 
     def __init__(self, idml_package, working_copy_path=None):
         super().__init__(idml_package, working_copy_path)
@@ -654,19 +655,19 @@ class StyleMapping(IDMLXMLFile):
 
     @property
     def fobj(self):
-        """Overriden because it may not exists in the package. """
+        """Overriden because it may not exists in the package."""
         try:
-            super().fobj
-        except (KeyError, IOError):
+            super().fobj  # noqa: B018 (triggers the lazy loading)
+        except (OSError, KeyError):
             if self.working_copy_path:
                 self._initialize_fobj()
         return self._fobj
 
     @property
     def dom(self):
-        """Overriden because it may not exists in the package. """
+        """Overriden because it may not exists in the package."""
         try:
-            super().dom
+            super().dom  # noqa: B018 (triggers the lazy loading)
         except AttributeError:
             self._dom = etree.fromstring(self.initial_dom.encode("utf-8"))
         return self._dom
@@ -684,14 +685,13 @@ class StyleMapping(IDMLXMLFile):
 
     def _initialize_fobj(self):
         filename = os.path.join(self.working_copy_path, self.name)
-        fobj = open(filename, mode="w+")
+        fobj = open(filename, mode="w+")  # noqa: SIM115 (kept open as the file object)
         fobj.write(self.initial_dom)
         fobj.seek(0)
         self._fobj = fobj
 
     def iter_stylenode(self):
-        for node in self.dom.xpath("//XMLImportMap"):
-            yield node
+        yield from self.dom.xpath("//XMLImportMap")
 
     def add_stylenode(self, node):
         self.dom.append(copy.deepcopy(node))
@@ -713,7 +713,7 @@ class Tags(IDMLXMLFile):
         return self.dom.xpath("//XMLTag")
 
     def get_root(self):
-        return self.dom.xpath("/idPkg:Tags", namespaces={'idPkg': IdPkgNS})[0]
+        return self.dom.xpath("/idPkg:Tags", namespaces={"idPkg": IdPkgNS})[0]
 
 
 class Fonts(IDMLXMLFile):
@@ -723,21 +723,21 @@ class Fonts(IDMLXMLFile):
         return self.dom.xpath("//FontFamily")
 
     def get_root(self):
-        return self.dom.xpath("/idPkg:Fonts", namespaces={'idPkg': IdPkgNS})[0]
+        return self.dom.xpath("/idPkg:Fonts", namespaces={"idPkg": IdPkgNS})[0]
 
 
-class Page():
+class Page:
     """
-        Coordinate system
-        -----------------
+    Coordinate system
+    -----------------
 
-        The <Page> position in the <Spread> is expressed by 2 attributes :
+    The <Page> position in the <Spread> is expressed by 2 attributes :
 
-            - `GeometricBounds' (y1 x1 y2 x2) where (x1, y1) is the position of the upper-left
-                corner of the page in the Spread coordinates system *before* transformation
-                and (x2, y2) is the position of the lower-right corner.
-            - `ItemTransform' (a b c d x y) where x and y are the translation applied to the
-                Page into the Spread.
+        - `GeometricBounds' (y1 x1 y2 x2) where (x1, y1) is the position of the upper-left
+            corner of the page in the Spread coordinates system *before* transformation
+            and (x2, y2) is the position of the lower-right corner.
+        - `ItemTransform' (a b c d x y) where x and y are the translation applied to the
+            Page into the Spread.
     """
 
     def __init__(self, spread, node):
@@ -750,8 +750,7 @@ class Page():
     @property
     def page_items(self):
         if self._page_items is None:
-            page_items = [i for i in self.node.itersiblings()
-                          if not i.tag == "Page" and self.page_item_is_in_self(i)]
+            page_items = [i for i in self.node.itersiblings() if i.tag != "Page" and self.page_item_is_in_self(i)]
             self._page_items = page_items
         return self._page_items
 
@@ -807,22 +806,19 @@ class Page():
     def page_item_is_in_self(self, page_item):
         """The rule is «If the first `PathPointType' is in the page so is the page item.»
 
-            A PathPointType is in the page if its X is in the X-axis range of the page
-            because we assume that 2 pages (or more) of the same Spread are Y-aligned.
-            There is not any D&D reference here.
+        A PathPointType is in the page if its X is in the X-axis range of the page
+        because we assume that 2 pages (or more) of the same Spread are Y-aligned.
+        There is not any D&D reference here.
         """
 
         item_transform = [Decimal(c) for c in page_item.get("ItemTransform").split(" ")]
-        #TODO factoriser "Properties/PathGeometry/GeometryPathType/PathPointArray/PathPointType"
+        # TODO factoriser "Properties/PathGeometry/GeometryPathType/PathPointArray/PathPointType"
         point = page_item.xpath("Properties/PathGeometry/GeometryPathType/PathPointArray/PathPointType")[0]
         x, y = [Decimal(c) for c in point.get("Anchor").split(" ")]
         x = x + item_transform[4]
         y = y + item_transform[5]
 
-        if x >= self.coordinates["x1"] and x <= self.coordinates["x2"]:
-            return True
-        else:
-            return False
+        return self.coordinates["x1"] <= x <= self.coordinates["x2"]
 
     def set_face(self, face):
         if self.face == face:
@@ -833,7 +829,7 @@ class Page():
         if face == RECTO:
             item_transform[4] = Decimal("0")
         elif face == VERSO:
-            item_transform[4] = - self.geometric_bounds[3]
+            item_transform[4] = -self.geometric_bounds[3]
 
         item_transform_x = item_transform[4] - item_transform_x_origin
         self.item_transform = item_transform
@@ -849,10 +845,11 @@ class Page():
 
 
 class XMLElement(Proxy):
-    """A proxy over the etree.Element to represent XMLElement nodes in Story files. """
+    """A proxy over the etree.Element to represent XMLElement nodes in Story files."""
+
     def __repr__(self):
         if self.element is not None:
-            return "%s {%s}" % (repr(self.element), ", ".join(["%s: %s" % (k, v) for k, v in self.element.items()]))
+            return "{} {{{}}}".format(repr(self.element), ", ".join([f"{k}: {v}" for k, v in self.element.items()]))
         return "XMLElement (no element)"
 
     def __init__(self, element=None, tag=None):
@@ -876,13 +873,12 @@ class XMLElement(Proxy):
         except IndexError:
             return
         # Ticket #8 - Fix the style locally.
-        if self.get_local_character_style_range() is None and \
-           self.get_super_character_style_range() is not None:
+        if self.get_local_character_style_range() is None and self.get_super_character_style_range() is not None:
             local_style = self.clone_style_range()
             self.apply_style_locally(local_style)
 
     def apply_style_locally(self, style_range_node):
-        """The content node of self is moved into style_range_node. """
+        """The content node of self is moved into style_range_node."""
         content_node = self.get_element_content_nodes()[0]
         style_range_node.append(content_node)
         self.append(style_range_node)
@@ -949,7 +945,7 @@ class XMLElement(Proxy):
             self.set_attribute(name, value)
 
     def get_character_style_range(self):
-        """The applied style may be contained or the container. """
+        """The applied style may be contained or the container."""
         node = self.get_local_character_style_range()
         if node is None:
             node = self.get_super_character_style_range()
@@ -957,7 +953,7 @@ class XMLElement(Proxy):
 
     def get_local_character_style_range(self):
         try:
-            node = self.xpath(("./ParagraphStyleRange/CharacterStyleRange | ./CharacterStyleRange"))[0]
+            node = self.xpath("./ParagraphStyleRange/CharacterStyleRange | ./CharacterStyleRange")[0]
         except (IndexError, AttributeError):
             node = None
         return node
@@ -970,13 +966,15 @@ class XMLElement(Proxy):
 
     # TODO: factorize with Story.get_element_content_nodes().
     def get_element_content_nodes(self):
-        return self.xpath(("./ParagraphStyleRange/CharacterStyleRange/Content | "
-                           "./CharacterStyleRange/Content | "
-                           "./XMLElement/CharacterStyleRange/Content | "
-                           "./Content"))
+        return self.xpath(
+            "./ParagraphStyleRange/CharacterStyleRange/Content | "
+            "./CharacterStyleRange/Content | "
+            "./XMLElement/CharacterStyleRange/Content | "
+            "./Content"
+        )
 
     def to_xml_structure_element(self):
-        """Return the node as seen in the Structure panel of InDesign. """
+        """Return the node as seen in the Structure panel of InDesign."""
         attrs = dict(self.attrib)
         name = attrs.pop("MarkupTag").replace("XMLTag/", "")
         return etree.Element(name, **attrs)

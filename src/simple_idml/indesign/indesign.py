@@ -1,27 +1,32 @@
-# -*- coding: utf-8 -*-
-
 import logging
 import ntpath
 import os
-
 from xml.sax import SAXParseException
 from zipfile import ZipFile
 
 from suds.client import Client
 
-from simple_idml import exceptions
-from simple_idml import ftp
+from simple_idml import exceptions, ftp
 from simple_idml.decorators import simple_decorator
 
 CURRENT_DIR = os.path.abspath(os.path.split(__file__)[0])
 SCRIPTS_DIR = os.path.join(CURRENT_DIR, "scripts")
 
 
-class InDesignSoapScript(object):
+class InDesignSoapScript:
     javascript_basename = None
 
-    def __init__(self, server_url, client_workdir, server_workdir, server_path_style="posix",
-                 ftp_params=None, clean_workdir=True, logger=None, logger_extra=None):
+    def __init__(
+        self,
+        server_url,
+        client_workdir,
+        server_workdir,
+        server_path_style="posix",
+        ftp_params=None,
+        clean_workdir=True,
+        logger=None,
+        logger_extra=None,
+    ):
         self.client = None
         self.javascript_client_copy_filename = None
         self.javascript_server_copy_filename = None
@@ -34,7 +39,7 @@ class InDesignSoapScript(object):
         self.clean_workdir = clean_workdir
 
         if not logger:
-            logger = logging.getLogger('simpleidml.indesign')
+            logger = logging.getLogger("simpleidml.indesign")
             logger.addHandler(logging.NullHandler())
         self.logger = logger
         self.logger_extra = logger_extra or {}
@@ -52,14 +57,12 @@ class InDesignSoapScript(object):
     def copy_script_on_working_directory(self):
         javascript_master_filename = os.path.join(SCRIPTS_DIR, self.javascript_basename)
         self.javascript_client_copy_filename = os.path.join(self.client_workdir, self.javascript_basename)
-        self.javascript_server_copy_filename = self.server_path_mod.join(self.server_workdir,
-                                                                         self.javascript_basename)
-        ftp.copy(javascript_master_filename, self.javascript_client_copy_filename,
-                 self.ftp_params, src_open_mode="rb")
+        self.javascript_server_copy_filename = self.server_path_mod.join(self.server_workdir, self.javascript_basename)
+        ftp.copy(javascript_master_filename, self.javascript_client_copy_filename, self.ftp_params, src_open_mode="rb")
 
     def set_params(self):
         self.params = self.client.factory.create("ns0:RunScriptParameters")
-        self.params.scriptLanguage = 'javascript'
+        self.params.scriptLanguage = "javascript"
         self.params.scriptFile = self.javascript_server_copy_filename
 
     def runscript(self):
@@ -68,11 +71,12 @@ class InDesignSoapScript(object):
             response = self.client.service.RunScript(self.params)
         except SAXParseException as exc:
             response = None
-            self.logger.error('SAXParseException: %s', exc.getMessage(), extra=self.logger_extra)
+            self.logger.error("SAXParseException: %s", exc.getMessage(), extra=self.logger_extra)
         else:
             if response.errorNumber:
-                self.logger.error("SOAP response: %s\nSOAP RunScript params: %s", response, self.params,
-                                  extra=self.logger_extra)
+                self.logger.error(
+                    "SOAP response: %s\nSOAP RunScript params: %s", response, self.params, extra=self.logger_extra
+                )
                 raise exceptions.InDesignSoapException(self.params, response)
 
             self.logger.debug('"RunScript" successful! Response: %s', response, extra=self.logger_extra)
@@ -96,10 +100,30 @@ class CloseAllDocuments(InDesignSoapScript):
 
 
 class SaveAsBase(InDesignSoapScript):
-    def __init__(self, src_name, dst_format, js_params, server_url, client_workdir, server_workdir,
-                 server_path_style="posix", ftp_params=None, clean_workdir=True, logger=None, logger_extra=None):
-        super().__init__(server_url, client_workdir, server_workdir, server_path_style,
-                         ftp_params, clean_workdir, logger, logger_extra)
+    def __init__(
+        self,
+        src_name,
+        dst_format,
+        js_params,
+        server_url,
+        client_workdir,
+        server_workdir,
+        server_path_style="posix",
+        ftp_params=None,
+        clean_workdir=True,
+        logger=None,
+        logger_extra=None,
+    ):
+        super().__init__(
+            server_url,
+            client_workdir,
+            server_workdir,
+            server_path_style,
+            ftp_params,
+            clean_workdir,
+            logger,
+            logger_extra,
+        )
         self.js_params = js_params
         self.dst_format = dst_format
 
@@ -178,9 +202,18 @@ class PackageForPrint(SaveAsBase):
 
 @simple_decorator
 def use_dedicated_working_directory(view_func):
-    def new_func(src_path, formats_options, indesign_server_url, indesign_client_workdir,
-                 indesign_server_workdir, indesign_server_path_style="posix",
-                 clean_workdir=True, ftp_params=None, logger=None, logger_extra=None):
+    def new_func(
+        src_path,
+        formats_options,
+        indesign_server_url,
+        indesign_client_workdir,
+        indesign_server_workdir,
+        indesign_server_path_style="posix",
+        clean_workdir=True,
+        ftp_params=None,
+        logger=None,
+        logger_extra=None,
+    ):
 
         server_path_mod = os.path
         if indesign_server_path_style == "windows":
@@ -194,28 +227,45 @@ def use_dedicated_working_directory(view_func):
         indesign_server_workdir = server_path_mod.join(indesign_server_workdir, os.path.basename(working_dir))
 
         try:
-            response = view_func(src_path, formats_options, indesign_server_url,
-                                 indesign_client_workdir, indesign_server_workdir,
-                                 indesign_server_path_style, clean_workdir, ftp_params,
-                                 logger, logger_extra)
+            response = view_func(
+                src_path,
+                formats_options,
+                indesign_server_url,
+                indesign_client_workdir,
+                indesign_server_workdir,
+                indesign_server_path_style,
+                clean_workdir,
+                ftp_params,
+                logger,
+                logger_extra,
+            )
         except BaseException as exc:
             raise exc
         finally:
             if clean_workdir:
                 ftp.rmtree(working_dir, ftp_params)
         return response
+
     return new_func
 
 
 @use_dedicated_working_directory
-def save_as(src_path, formats_options, indesign_server_url,
-            indesign_client_workdir, indesign_server_workdir,
-            indesign_server_path_style="posix", clean_workdir=True,
-            ftp_params=None, logger=None, logger_extra=None):
-    """SOAP call to an InDesign Server to convert an InDesign file. """
+def save_as(
+    src_path,
+    formats_options,
+    indesign_server_url,
+    indesign_client_workdir,
+    indesign_server_workdir,
+    indesign_server_path_style="posix",
+    clean_workdir=True,
+    ftp_params=None,
+    logger=None,
+    logger_extra=None,
+):
+    """SOAP call to an InDesign Server to convert an InDesign file."""
 
     if not logger:
-        logger = logging.getLogger('simpleidml.indesign')
+        logger = logging.getLogger("simpleidml.indesign")
         logger.addHandler(logging.NullHandler())
     logger_extra = logger_extra or {}
 
@@ -224,10 +274,19 @@ def save_as(src_path, formats_options, indesign_server_url,
     ftp.copy(src_path, src_client_copy_filename, ftp_params)
 
     responses = [
-        _save_as(src_name, format_options, indesign_server_url,
-                 indesign_client_workdir, indesign_server_workdir,
-                 indesign_server_path_style, ftp_params, clean_workdir,
-                 logger, logger_extra) for format_options in formats_options
+        _save_as(
+            src_name,
+            format_options,
+            indesign_server_url,
+            indesign_client_workdir,
+            indesign_server_workdir,
+            indesign_server_path_style,
+            ftp_params,
+            clean_workdir,
+            logger,
+            logger_extra,
+        )
+        for format_options in formats_options
     ]
 
     if clean_workdir:
@@ -237,14 +296,22 @@ def save_as(src_path, formats_options, indesign_server_url,
 
 
 @use_dedicated_working_directory
-def export_package_as(package_path, formats_options, indesign_server_url,
-                      indesign_client_workdir, indesign_server_workdir,
-                      indesign_server_path_style="posix", clean_workdir=True,
-                      ftp_params=None, logger=None, logger_extra=None):
-    """SOAP call to an InDesign Server to export a zipped package. """
+def export_package_as(
+    package_path,
+    formats_options,
+    indesign_server_url,
+    indesign_client_workdir,
+    indesign_server_workdir,
+    indesign_server_path_style="posix",
+    clean_workdir=True,
+    ftp_params=None,
+    logger=None,
+    logger_extra=None,
+):
+    """SOAP call to an InDesign Server to export a zipped package."""
 
     if not logger:
-        logger = logging.getLogger('simpleidml.indesign')
+        logger = logging.getLogger("simpleidml.indesign")
         logger.addHandler(logging.NullHandler())
     logger_extra = logger_extra or {}
 
@@ -252,9 +319,9 @@ def export_package_as(package_path, formats_options, indesign_server_url,
     src_relpath = None
     with ZipFile(package_path) as package_zip:
         for name in package_zip.namelist():
-            if name.startswith('.'):
+            if name.startswith("."):
                 continue
-            if name.endswith('.indd'):
+            if name.endswith(".indd"):
                 src_relpath = name
                 break
     if not src_relpath:
@@ -272,28 +339,56 @@ def export_package_as(package_path, formats_options, indesign_server_url,
 
     # Call the SOAP service.
     return [
-        _save_as(indd_name, format_options, indesign_server_url,
-                 indesign_client_workdir, indesign_server_workdir,
-                 indesign_server_path_style, ftp_params, clean_workdir,
-                 logger, logger_extra) for format_options in formats_options
+        _save_as(
+            indd_name,
+            format_options,
+            indesign_server_url,
+            indesign_client_workdir,
+            indesign_server_workdir,
+            indesign_server_path_style,
+            ftp_params,
+            clean_workdir,
+            logger,
+            logger_extra,
+        )
+        for format_options in formats_options
     ]
 
 
-def _save_as(src_name, format_options, indesign_server_url, indesign_client_workdir,
-             indesign_server_workdir, indesign_server_path_style, ftp_params, clean_workdir,
-             logger, logger_extra):
+def _save_as(
+    src_name,
+    format_options,
+    indesign_server_url,
+    indesign_client_workdir,
+    indesign_server_workdir,
+    indesign_server_path_style,
+    ftp_params,
+    clean_workdir,
+    logger,
+    logger_extra,
+):
     fmt = format_options["fmt"]
     js_params = format_options.get("params", {})
 
-    if fmt in ('idml', 'pdf', 'jpeg'):
+    if fmt in ("idml", "pdf", "jpeg"):
         klass = Export
-    elif fmt == 'zip':
+    elif fmt == "zip":
         klass = PackageForPrint
     else:
         klass = SaveAs
 
-    script = klass(src_name, fmt, js_params, indesign_server_url, indesign_client_workdir,
-                   indesign_server_workdir, indesign_server_path_style, ftp_params, clean_workdir,
-                   logger, logger_extra)
+    script = klass(
+        src_name,
+        fmt,
+        js_params,
+        indesign_server_url,
+        indesign_client_workdir,
+        indesign_server_workdir,
+        indesign_server_path_style,
+        ftp_params,
+        clean_workdir,
+        logger,
+        logger_extra,
+    )
 
     return script.execute()

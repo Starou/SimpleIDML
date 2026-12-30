@@ -1,11 +1,6 @@
-# -*- coding: utf-8 -*-
-
-
-from builtins import zip
 import re
 import unittest
-
-from xml.dom.minidom import parseString, Node
+from xml.dom.minidom import Node, parseString
 
 
 # This code came from the Django Project.
@@ -20,11 +15,11 @@ class SimpleTestCase(unittest.TestCase):
         try:
             result = compare_xml(xml1, xml2)
         except Exception as e:
-            standardMsg = 'First or second argument is not valid XML\n%s' % e
+            standardMsg = f"First or second argument is not valid XML\n{e}"
             self.fail(self._formatMessage(msg, standardMsg))
         else:
             if not result:
-                standardMsg = '%s != %s' % (safe_repr(xml1, True), safe_repr(xml2, True))
+                standardMsg = f"{safe_repr(xml1, True)} != {safe_repr(xml2, True)}"
                 self.fail(self._formatMessage(msg, standardMsg))
 
 
@@ -37,18 +32,16 @@ def compare_xml(want, got):
 
     Based on http://codespeak.net/svn/lxml/trunk/src/lxml/doctestcompare.py
     """
-    _norm_whitespace_re = re.compile(r'[ \t\n][ \t\n]+')
+    _norm_whitespace_re = re.compile(r"[ \t\n][ \t\n]+")
 
     def norm_whitespace(v):
-        return _norm_whitespace_re.sub(' ', v)
+        return _norm_whitespace_re.sub(" ", v)
 
     def child_text(element):
-        return ''.join([c.data for c in element.childNodes
-                        if c.nodeType == Node.TEXT_NODE])
+        return "".join([c.data for c in element.childNodes if c.nodeType == Node.TEXT_NODE])
 
     def children(element):
-        return [c for c in element.childNodes
-                if c.nodeType == Node.ELEMENT_NODE]
+        return [c for c in element.childNodes if c.nodeType == Node.ELEMENT_NODE]
 
     def norm_child_text(element):
         return norm_whitespace(child_text(element))
@@ -67,10 +60,7 @@ def compare_xml(want, got):
         got_children = children(got_element)
         if len(want_children) != len(got_children):
             return False
-        for want, got in zip(want_children, got_children):
-            if not check_element(want, got):
-                return False
-        return True
+        return all(check_element(want, got) for want, got in zip(want_children, got_children, strict=False))
 
     def first_node(document):
         for node in document.childNodes:
@@ -78,13 +68,13 @@ def compare_xml(want, got):
                 return node
 
     want, got = strip_quotes(want, got)
-    want = want.replace('\\n', '\n')
-    got = got.replace('\\n', '\n')
+    want = want.replace("\\n", "\n")
+    got = got.replace("\\n", "\n")
 
     # If the string is not a complete xml document, we may need to add a
     # root element. This allow us to compare fragments, like "<foo/><bar/>"
-    if not want.startswith('<?xml'):
-        wrapper = '<root>%s</root>'
+    if not want.startswith("<?xml"):
+        wrapper = "<root>%s</root>"
         want = wrapper % want
         got = wrapper % got
 
@@ -104,18 +94,14 @@ def strip_quotes(want, got):
     >>> strip_quotes('"foo"')
     "foo"
     """
+
     def is_quoted_string(s):
         s = s.strip()
-        return (len(s) >= 2
-                and s[0] == s[-1]
-                and s[0] in ('"', "'"))
+        return len(s) >= 2 and s[0] == s[-1] and s[0] in ('"', "'")
 
     def is_quoted_unicode(s):
         s = s.strip()
-        return (len(s) >= 3
-                and s[0] == 'u'
-                and s[1] == s[-1]
-                and s[1] in ('"', "'"))
+        return len(s) >= 3 and s[0] == "u" and s[1] == s[-1] and s[1] in ('"', "'")
 
     if is_quoted_string(want) and is_quoted_string(got):
         want = want.strip()[1:-1]
@@ -137,4 +123,4 @@ def safe_repr(obj, short=False):
         result = object.__repr__(obj)
     if not short or len(result) < _MAX_LENGTH:
         return result
-    return result[:_MAX_LENGTH] + ' [truncated]...'
+    return result[:_MAX_LENGTH] + " [truncated]..."

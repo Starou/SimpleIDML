@@ -1,0 +1,10 @@
+target-version = "py311"
+line-length = 120
+extend-exclude = ["dist", "tests/htmlcov"]
+
+[lint]
+select = ["E", "W", "F", "I", "UP", "B", "SIM", "C4"]
+
+[lint.per-file-ignores]
+# Long lines in tests are XML fixtures in string literals.
+"tests/**" = ["E501"]
